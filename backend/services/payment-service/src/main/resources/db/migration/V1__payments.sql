@@ -1,0 +1,2 @@
+create table payments(id uuid primary key,idempotency_key varchar(255) not null unique,source_wallet uuid not null,destination_wallet uuid not null,amount numeric(19,2) not null check(amount>0),status varchar(32) not null check(status in ('PENDING','COMPLETED','FAILED','REFUNDED','RECONCILIATION_REQUIRED')),transfer_id uuid,refund_transfer_id uuid,created_at timestamptz not null,version bigint not null);
+create index idx_payments_source_created on payments(source_wallet,created_at desc);

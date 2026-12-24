@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+   <configuration default="false" name="Payment Local" type="Application" factoryName="Application">
+     <option name="MAIN_CLASS_NAME" value="com.rutvik.payment.local.LocalApplication" />
+     <module name="local-backend" />
+     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+     <option name="VM_PARAMETERS" value="-Xms64m -Xmx384m" />
+     <option name="PROGRAM_PARAMETERS" value="--spring.profiles.active=local --spring.config.import=file:../.env[.properties]" />
+     <method v="2"><option name="Make" enabled="true" /></method>
+   </configuration>
+ </component>
+ 

@@ -1,0 +1,155 @@
+name: digital-payment-system
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: app
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:16379:6379"]
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports: ["127.0.0.1:19092:9094"]
+  wallet-service:
+    build:
+      context: ./backend
+      dockerfile: services/wallet-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/wallet_service
+      DB_USER: app
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["127.0.0.1:8083:8083"]
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: services/auth-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/auth_service
+      DB_USER: app
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["127.0.0.1:8081:8081"]
+  user-service:
+    build:
+      context: ./backend
+      dockerfile: services/user-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/user_service
+      DB_USER: app
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["127.0.0.1:8082:8082"]
+  payment-service:
+    build:
+      context: ./backend
+      dockerfile: services/payment-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/payment_service
+      DB_USER: app
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      WALLET_URL: http://wallet-service:8083
+    depends_on:
+      - wallet-service
+      - postgres
+    ports: ["127.0.0.1:8084:8084"]
+  notification-service:
+    build:
+      context: ./backend
+      dockerfile: services/notification-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/notification_service
+      DB_USER: app
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      - kafka
+      - postgres
+    ports: ["127.0.0.1:8086:8086"]
+  ledger-service:
+    build:
+      context: ./backend
+      dockerfile: services/ledger-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ledger_service
+      DB_USER: app
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      WALLET_URL: http://wallet-service:8083
+    depends_on:
+      - wallet-service
+      - postgres
+    ports: ["127.0.0.1:8085:8085"]
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: api-gateway/Dockerfile
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      WALLET_URL: http://wallet-service:8083
+      AUTH_URL: http://auth-service:8081
+      USER_URL: http://user-service:8082
+      PAYMENT_URL: http://payment-service:8084
+      NOTIFICATION_URL: http://notification-service:8086
+      LEDGER_URL: http://ledger-service:8085
+    depends_on:
+      - wallet-service
+      - auth-service
+      - user-service
+      - payment-service
+      - notification-service
+      - ledger-service
+    ports: ["127.0.0.1:8080:8080"]
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+    ports: ["127.0.0.1:5173:5173"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      - prometheus
+volumes:
+  postgres-data:

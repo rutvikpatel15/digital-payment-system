@@ -1,0 +1,1 @@
+@import "tailwindcss"; body { font-family: Inter, system-ui, sans-serif; background:#f8fafc; color:#0f172a; } input,button { border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; } button { background:#0f172a; color:white; cursor:pointer; } button:disabled { opacity:.5; } .card { background:white; padding:24px; border-radius:16px; box-shadow:0 4px 20px #0f172a12; }

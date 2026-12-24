@@ -1,0 +1,155 @@
+package com.rutvik.payment.local;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.util.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1")
+public class WalletController {
+  public record TransferRequest(@NotNull UUID sourceWallet,@NotNull UUID destinationWallet,
+      @NotNull @DecimalMin("0.01") @Digits(integer=17,fraction=2) BigDecimal amount) {}
+  public record PaymentRequest(@NotNull UUID sourceWallet,@NotNull UUID destinationWallet,
+      @NotNull @DecimalMin("0.01") @Digits(integer=17,fraction=2) BigDecimal amount) {}
+   private final WalletService service;
+
+   public WalletController(WalletService service) {
+     this.service = service;
+   }
+
+   @PostMapping("/wallets")
+   public Map<String,Object> create(@RequestParam UUID ownerId,@AuthenticationPrincipal Jwt jwt) {
+     return service.create(ownerId, jwt);
+   }
+
+   @GetMapping("/wallets/{id}")
+   public Map<String,Object> get(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+     return service.get(id, jwt);
+   }
+
+   @PostMapping("/wallets/{id}/deposits")
+   public Map<String,Object> deposit(@PathVariable UUID id,@RequestParam BigDecimal amount,
+      @RequestHeader("Idempotency-Key") String key,@AuthenticationPrincipal Jwt jwt) {
+     return service.deposit(id, amount, key, jwt);
+   }
+
+   @PostMapping("/wallets/transfers")
+   public Map<String,Object> transfer(@Valid @RequestBody TransferRequest request,
+      @RequestHeader("Idempotency-Key") String key,@AuthenticationPrincipal Jwt jwt) {
+     return service.transfer(request, key, jwt);
+   }
+
+   @GetMapping("/wallets/{id}/transfers")
+   public List<Map<String,Object>> history(@PathVariable UUID id,@RequestParam(defaultValue="0") int page,
+      @RequestParam(defaultValue="20") int size,@AuthenticationPrincipal Jwt jwt) {
+     return service.history(id, page, size, jwt);
+   }
+
+   @GetMapping("/wallets/{id}/reconciliation")
+   public Map<String,Object> reconcile(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+     return service.reconcile(id, jwt);
+   }
+
+   @ResponseStatus(HttpStatus.ACCEPTED)
+  @PostMapping("/payments")
+   public Map<String,Object> payment(@Valid @RequestBody PaymentRequest request,@RequestHeader("Idempotency-Key") String key,
+      @AuthenticationPrincipal Jwt jwt) {
+     return service.payment(request, key, jwt);
+   }
+
+   @PostMapping("/payments/{id}/cancel")
+   public Map<String,Object> cancel(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+     return service.cancel(id, jwt);
+   }
+
+   @GetMapping("/wallets/{id}/ledger")
+   public List<Map<String,Object>> entries(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+     return service.entries(id, jwt);
+   }
+
+   @GetMapping("/beneficiaries")
+   public List<Map<String,Object>> saved(@AuthenticationPrincipal Jwt jwt) {
+     return service.saved(jwt);
+   }
+
+   @PostMapping("/beneficiaries")
+   public void save(@RequestParam UUID walletId,@RequestParam String nickname,@AuthenticationPrincipal Jwt jwt) {
+     service.save(walletId, nickname, jwt);
+   }
+
+   @GetMapping("/payments/{id}")
+   public Map<String,Object> paymentGet(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+     return service.paymentGet(id, jwt);
+   }
+
+   @PostMapping("/payments/{id}/refund")
+   public Map<String,Object> refund(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt,
+       @RequestParam(required=false) BigDecimal amount,
+       @RequestHeader(value="Idempotency-Key",required=false) String requestKey) {
+     return service.refund(id, jwt, amount, requestKey);
+   }
+
+   @GetMapping("/payments")
+   public List<Map<String,Object>> payments(@RequestParam UUID walletId,@RequestParam(defaultValue="0") int page,
+      @RequestParam(defaultValue="20") int size,@AuthenticationPrincipal Jwt jwt) {
+     return service.payments(walletId, page, size, jwt);
+   }
+
+   @GetMapping("/admin/queue")
+   public List<Map<String,Object>> queue() {
+     return service.queue();
+   }
+
+   @GetMapping("/admin/overview")
+   public Map<String,Object> overview() {
+     return service.overview();
+   }
+
+   @GetMapping(value="/payments/{id}/document",produces="application/pdf")
+   public byte[] document(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+     return service.document(id, jwt);
+   }
+
+   @GetMapping("/transactions")
+   public List<Map<String,Object>> transactions(@RequestParam UUID walletId,@RequestParam(defaultValue="") String query,
+       @RequestParam(defaultValue="2000-01-01") java.time.LocalDate from,@RequestParam(defaultValue="9999-01-01") java.time.LocalDate to,
+       @RequestParam(defaultValue="0") int page,@AuthenticationPrincipal Jwt jwt) {
+     return service.transactions(walletId, query, from, to, page, jwt);
+   }
+
+   @GetMapping(value="/wallets/{id}/export",produces="text/csv")
+   public String export(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+     return service.export(id, jwt);
+   }
+
+   public record DisputeRequest(@NotBlank @Size(max=500) String reason) {}
+   public record Resolution(@NotNull Boolean approve, @NotBlank @Size(max=500) String decision) {}
+
+   @PostMapping("/payments/{id}/dispute")
+   public Map<String,Object> dispute(@PathVariable UUID id, @Valid @RequestBody DisputeRequest request,
+                                     @AuthenticationPrincipal Jwt jwt) {
+     return service.dispute(id, request.reason().strip(), jwt);
+   }
+
+   @GetMapping("/payments/{id}/dispute")
+   public Map<String,Object> disputeStatus(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+     return service.disputeStatus(id, jwt);
+   }
+
+   @GetMapping("/admin/disputes")
+   public List<Map<String,Object>> disputes(@RequestParam(defaultValue="0") int page) {
+     return service.openDisputes(page);
+   }
+
+   @PostMapping("/admin/disputes/{id}/resolve")
+   public Map<String,Object> resolve(@PathVariable UUID id, @Valid @RequestBody Resolution resolution,
+                                     @AuthenticationPrincipal Jwt jwt) {
+     return service.resolve(id, resolution, jwt);
+   }
+
+}

@@ -1,0 +1,14 @@
+body{margin:0;background:#f1f6fa;color:#102743}main{width:min(1140px,92%);margin:auto;padding-bottom:5rem}header,nav,form,.row,.signed .card{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}header,.row{justify-content:space-between}header{padding:1.6rem 0;border-bottom:1px solid #9aabaa66}strong{letter-spacing:.14em}a{color:inherit;text-decoration:none}.active{border-bottom:3px solid #00776e}.welcome,.hero{background:#102743;color:white;padding:clamp(24px,5vw,72px);border-radius:24px;margin:24px 0}.welcome .card{color:#102743;max-width:480px}.signed h2{display:none}.signed .card{background:none;box-shadow:none;padding:0;justify-content:flex-end;font-size:.85rem}h1{font:650 clamp(2rem,5vw,4rem) system-ui;letter-spacing:-.045em;max-width:940px;margin:.4em 0}h2{font-size:1.35rem}input,select,button{font:inherit;max-width:100%;box-sizing:border-box;margin:.3rem;padding:.7rem 1rem;border:1px solid #94a3b8;border-radius:10px}input,select{color:#102743;background:white}button{background:#00776e;color:white;border:none;font-weight:600}button:hover{filter:brightness(.87)}article,.card{padding:22px;background:white;box-shadow:0 2px 12px #10203008;border-radius:18px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:18px 0}article img{width:100%;aspect-ratio:4/3;border-radius:12px}p,small{overflow-wrap:anywhere}[role=alert]{color:#ab2828}[role=status]{background:#d8f5ee;color:#073b36;padding:12px;border-radius:10px}.row{padding:12px;border-bottom:1px solid #bbb5}label{display:grid}button:focus-visible,a:focus-visible{outline:3px solid #e58930}
+.signed section { max-width: none; padding: 12px 0 0; }
+.signed .card { flex-wrap: nowrap; gap: 12px; }
+.signed button { flex: none; }
+.hero { margin-top: 12px; padding: clamp(20px, 3vw, 44px); }
+.hero h1 { margin: .2em 0; }
+button:disabled { opacity: .6; cursor: wait; }
+input:focus-visible, select:focus-visible { outline: 3px solid #e58930; }
+@media (max-width: 540px) {
+  .welcome section { padding: 0; }
+  .welcome .card { padding: 16px; }
+  .welcome button { margin: 0; padding-inline: 12px; }
+  .row > *, form > * { min-width: 0; overflow-wrap: anywhere; }
+}

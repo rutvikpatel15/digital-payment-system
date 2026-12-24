@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5435}/digital_payment_test_db
+    username: ${TEST_DB_USERNAME:payment_test}
+    password: ${TEST_DB_PASSWORD}
+  flyway:
+    clean-disabled: true
+local:
+  demo-seed: false
+
+jobs:
+  initial: 3600000

@@ -1,0 +1,10 @@
+﻿spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+local:
+  cors-origin: http://localhost:5181
+  demo-seed: ${LOCAL_DEMO_SEED:false}
+
+
