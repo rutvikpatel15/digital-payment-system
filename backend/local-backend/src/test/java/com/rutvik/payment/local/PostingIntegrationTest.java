@@ -361,4 +361,18 @@ class PostingIntegrationTest {
         assertThat(service.saved(token(other))).isEmpty();
         balances(10);
     }
+
+    @Test @Timeout(20) void walletPostingCanProceedDuringForeignKeyValidation() throws Exception {
+        // Hold the same lock as a concurrent payment insert until the other transaction completes.
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            tx.executeWithoutResult(status -> {
+                db.queryForObject("SELECT id FROM wallet_schema.wallets WHERE id=? FOR KEY SHARE",
+                        UUID.class, destination);
+                var transfer = executor.submit(() -> service.transfer(
+                        new TransferRequest(source, destination, BigDecimal.ONE), owner+"-fk", sender));
+                assertThatCode(() -> transfer.get(8, TimeUnit.SECONDS)).doesNotThrowAnyException();
+            });
+        }
+        balances(9);
+    }
 }

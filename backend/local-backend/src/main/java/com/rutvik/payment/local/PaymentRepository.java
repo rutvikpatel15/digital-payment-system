@@ -136,7 +136,8 @@ package com.rutvik.payment.local;
  
    public Funds lockFunds(UUID source, UUID destination) {
      for (UUID id : List.of(source, destination).stream().sorted().toList()) {
-       db.queryForObject("SELECT id FROM wallet_schema.wallets WHERE id=? FOR UPDATE", UUID.class, id);
+       // Balance changes serialize with writers but allow concurrent payment foreign-key checks.
+       db.queryForObject("SELECT id FROM wallet_schema.wallets WHERE id=? FOR NO KEY UPDATE", UUID.class, id);
      }
      // Start a new statement after acquiring both locks so READ COMMITTED sees prior spend.
      return db.queryForObject("""
