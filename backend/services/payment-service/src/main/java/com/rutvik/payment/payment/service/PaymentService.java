@@ -36,7 +36,7 @@ import java.util.UUID;
     }
     try {
       TransferView transfer=wallet.post().uri("/api/v1/wallets/transfers").header("Idempotency-Key","payment-"+payment.getId()).body(new TransferBody(request.sourceWallet(),request.destinationWallet(),request.amount())).retrieve().body(TransferView.class);
-      if(transfer==null)throw new IllegalStateException("Wallet did not return transfer receipt");
+      if(transfer==null || transfer.id()==null)throw new IllegalStateException("Wallet did not return transfer receipt");
       payment.complete(transfer.id());return payments.saveAndFlush(payment);
     } catch(HttpClientErrorException rejected){
       payment.fail();
@@ -58,7 +58,7 @@ import java.util.UUID;
     if(payment.getStatus().equals("REFUNDED"))return payment;
     if(!payment.getStatus().equals("COMPLETED"))throw new IllegalStateException("Payment not refundable");
     TransferView reverse=wallet.post().uri("/api/v1/wallets/transfers").header("Idempotency-Key","refund-"+id).body(new TransferBody(payment.getDestinationWallet(),payment.getSourceWallet(),payment.getAmount())).retrieve().body(TransferView.class);
-    if(reverse==null)throw new IllegalStateException("Wallet did not return refund receipt");
+    if(reverse==null || reverse.id()==null)throw new IllegalStateException("Wallet did not return refund receipt");
     payment.refunded(reverse.id());return payment;
   }
   @Transactional(readOnly=true) public Payment get(UUID id){return payments.findById(id).orElseThrow(()->new IllegalArgumentException("Payment not found"));}
