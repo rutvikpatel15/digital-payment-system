@@ -25,4 +25,18 @@
     </dependency>
   </dependencies>
   <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build>
+  <profiles>
+    <profile>
+      <id>benchmark</id>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+        <executions><execution><id>default-testCompile</id><configuration>
+          <compileSourceRoots>
+            <compileSourceRoot>${project.basedir}/../../performance-tests/java</compileSourceRoot>
+            <compileSourceRoot>${project.basedir}/../../payment-sdk-java/src/main/java</compileSourceRoot>
+          </compileSourceRoots>
+        </configuration></execution></executions>
+      </plugin></plugins></build>
+    </profile>
+  </profiles>
 </project>

@@ -1,5 +1,5 @@
 # Run in a dedicated powershell.exe process. All credentials are per-run.
-param([string]$PgBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BackendOnly)
+param([string]$PgBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BackendOnly, [switch]$Benchmark)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 function Get-FixturePort {
@@ -58,6 +58,13 @@ try {
         if ((Read-FixtureSql $database 'SELECT current_database()') -ne $database) { throw 'Wrong database' }
     }
     Write-Host "Verified isolated PostgreSQL 18 on $env:PGPORT"
+    if ($Benchmark) {
+        $env:BENCH_RUN=$run
+        $env:PAYMENT_RECEIVER_PORT=[string](Get-FixturePort)
+        & mvn.cmd -B -ntp -f backend/local-backend/pom.xml -Pbenchmark test '-Dtest=PaymentBenchmark' '-Djacoco.skip=true' '-DargLine=-Xmx768m'
+        if ($LASTEXITCODE) { throw 'Performance verification failed' }
+        return
+    }
     & mvn.cmd -B -ntp -f backend/pom.xml verify '-Djacoco.append=false' '-Dlocal.load=false'
     if ($LASTEXITCODE) { throw 'Backend verification failed' }
     foreach ($item in @('digital_payment_test_db:auth_schema','wallet_fixture:public')) {
