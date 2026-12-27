@@ -1,4 +1,4 @@
-﻿import React,{useState} from 'react'
+import React,{useState} from 'react'
  import {createRoot} from 'react-dom/client'
  import {BrowserRouter,NavLink,Routes,Route,Navigate} from 'react-router-dom'
  import {QueryClient,QueryClientProvider,useQuery,useMutation} from '@tanstack/react-query'
@@ -57,7 +57,8 @@
   {user&&<Routes><Route path="/" element={<Dashboard user={user}/>}/><Route path="/account" element={<Summary user={user}/>}/>{user.role==='ADMIN'&&<Route path="/admin" element={<Admin/>}/>}<Route path="*" element={<Navigate to="/"/>}/></Routes>}</main>
  }
  if(import.meta.env.VITE_MODE==='full')void import('./FullMode')
- else createRoot(document.getElementById('root')!).render(<BrowserRouter><QueryClientProvider client={client}><App/></QueryClientProvider></BrowserRouter>)
+ else if(document.getElementById('root')) createRoot(document.getElementById('root')!).render(<LocalApp/>)
+ export function LocalApp(){return <BrowserRouter><QueryClientProvider client={client}><App/></QueryClientProvider></BrowserRouter>}
  
  import {amountError,recipientError,validateAmount} from './validation'
  type Payment={id:string;amount:number;status:string;created_at:string}
