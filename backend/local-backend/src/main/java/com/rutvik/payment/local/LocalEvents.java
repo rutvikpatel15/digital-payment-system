@@ -11,6 +11,7 @@ import java.util.concurrent.*;
 
 @Component @EnableScheduling
 public class LocalEvents {
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(LocalEvents.class);
   public record Delivered(UUID id,String topic,String payload) {}
   private final JdbcTemplate db;
   private final ApplicationEventPublisher publisher;
@@ -59,6 +60,8 @@ public class LocalEvents {
          });
        } catch(RuntimeException failure){
          int attempt=(Integer)job.get("retry_count")+1;
+         log.atWarn().addKeyValue("jobId",id).addKeyValue("attempt",attempt)
+             .addKeyValue("exception",failure.getClass().getSimpleName()).log("Internal delivery failed");
          int delay=(1<<Math.min(attempt,9))+ThreadLocalRandom.current().nextInt(4);
          tx.executeWithoutResult(t->{
            int changed=db.update("UPDATE transaction_schema.outbox_events SET status=?,retry_count=?,error_message=?,available_at=now()+? * interval '1 second' WHERE id=? AND claim_token=? AND status='PROCESSING' AND lease_expires_at>clock_timestamp()",
@@ -71,4 +74,3 @@ public class LocalEvents {
    @Scheduled(fixedDelay=3600000)
    public void prune(){db.update("DELETE FROM transaction_schema.outbox_events WHERE status='SUCCESS' AND published_at<now()-interval '30 days'");}
  }
- 

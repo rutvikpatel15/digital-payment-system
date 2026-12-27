@@ -1,6 +1,9 @@
 package com.rutvik.payment.local;
  
+ import com.rutvik.payment.local.domain.Movement;
+ import com.rutvik.payment.local.domain.PaymentState;
  import java.math.BigDecimal;
+ import java.util.Optional;
  import java.util.List;
  import java.util.Map;
  import java.util.UUID;
@@ -9,10 +12,92 @@ package com.rutvik.payment.local;
  
  @Repository
  public class PaymentRepository {
+   private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(PaymentRepository.class);
+   static final String RECONCILIATION = """
+       SELECT w.id, w.balance=coalesce(sum(l.amount),0)
+              AND b.available IS NOT DISTINCT FROM w.balance AS reconciled
+       FROM wallet_schema.wallets w
+       LEFT JOIN wallet_schema.wallet_balances b ON b.wallet_id=w.id
+       LEFT JOIN transaction_schema.ledger_entries l ON l.account_id=w.id::text
+       GROUP BY w.id,b.available
+       """;
+
    private final JdbcTemplate db;
  
    public PaymentRepository(JdbcTemplate db) {
      this.db = db;
+   }
+
+   void lockKey(String key) {
+     db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", key);
+   }
+
+   Optional<Map<String,Object>> paymentForKey(String key) {
+     return db.queryForList("SELECT * FROM payment_schema.payments WHERE idempotency_key=?", key)
+         .stream().findFirst();
+   }
+
+   Optional<Map<String,Object>> transferForKey(String key) {
+     return db.queryForList("SELECT * FROM transaction_schema.transfers WHERE idempotency_key=?", key)
+         .stream().findFirst();
+   }
+
+   Optional<Map<String,Object>> refundForKey(UUID payment, String key) {
+     return db.queryForList("SELECT * FROM payment_schema.refunds WHERE payment_id=? AND request_key=?", payment, key)
+         .stream().findFirst();
+   }
+
+   Map<String,Object> transfer(UUID id) {
+     return db.queryForMap("SELECT * FROM transaction_schema.transfers WHERE id=?", id);
+   }
+
+   Map<String,Object> insertPayment(UUID id, String key, Movement intent) {
+     return db.queryForMap("""
+         INSERT INTO payment_schema.payments(id,idempotency_key,source_wallet,destination_wallet,amount,status)
+         VALUES(?,?,?,?,?,'PENDING') RETURNING *
+         """, id,key,intent.source(),intent.destination(),intent.amount());
+   }
+
+   void enqueue(UUID operation, String topic, UUID wallet) {
+     int inserted = db.update("""
+         INSERT INTO transaction_schema.outbox_events(id,topic,event_key,payload)
+         SELECT ?,?,?,jsonb_build_object('ownerId',owner_id::text,'operationId',?::text)
+         FROM wallet_schema.wallets WHERE id=?
+         """, UUID.randomUUID(),topic,operation.toString(),operation,wallet);
+     requireOne(inserted);
+     log.atDebug().addKeyValue("operationId",operation).addKeyValue("topic",topic)
+         .log("Internal event inserted in current transaction");
+   }
+
+   void complete(UUID id, UUID transfer) {
+     requireOne(db.update("""
+         UPDATE payment_schema.payments SET status='COMPLETED',transfer_id=?,version=version+1
+         WHERE id=? AND status='PENDING'
+         """, transfer,id));
+   }
+
+   void decline(UUID id) {
+     requireOne(db.update("""
+         UPDATE payment_schema.payments SET status='FAILED',version=version+1
+         WHERE id=? AND status='PENDING'
+         """,id));
+   }
+
+   Map<String,Object> recordRefund(UUID id, UUID refund, UUID transfer, BigDecimal amount,
+                                   String key, PaymentState next) {
+     var row = db.queryForMap("""
+         INSERT INTO payment_schema.refunds(id,payment_id,transfer_id,amount,status,request_key)
+         VALUES(?,?,?,?,'COMPLETED',?) RETURNING *
+         """, refund,id,transfer,amount,key);
+     requireOne(db.update("""
+         UPDATE payment_schema.payments SET status=?,version=version+1
+         WHERE id=? AND status IN ('COMPLETED','PARTIALLY_REFUNDED')
+         """, next.name(),id));
+     return row;
+   }
+
+   private static void requireOne(int count) {
+     if (count != 1) throw new org.springframework.dao.DataIntegrityViolationException("Expected one payment write");
    }
  
    public Map<String,Object> lock(UUID id) {
@@ -70,11 +155,21 @@ package com.rutvik.payment.local;
          """, operation,key,source,destination,amount);
      adjust(source,amount.negate());
      adjust(destination,amount);
-     db.update("""
+     journal(operation, source.toString(), destination.toString(), amount);
+   }
+
+   void creditDeposit(UUID operation, UUID wallet, BigDecimal amount) {
+     adjust(wallet, amount);
+     journal(operation, "SYSTEM_CLEARING", wallet.toString(), amount);
+   }
+
+   private void journal(UUID operation, String debit, String credit, BigDecimal amount) {
+     int rows = db.update("""
          INSERT INTO transaction_schema.ledger_entries(id,operation_id,account_id,amount)
          VALUES(?,?,?,?),(?,?,?,?)
-         """, UUID.randomUUID(),operation,source.toString(),amount.negate(),
-              UUID.randomUUID(),operation,destination.toString(),amount);
+         """, UUID.randomUUID(),operation,debit,amount.negate(),
+              UUID.randomUUID(),operation,credit,amount);
+     if (rows != 2) throw new org.springframework.dao.DataIntegrityViolationException("Incomplete journal");
    }
  
    private void adjust(UUID wallet, BigDecimal delta) {
@@ -83,4 +178,3 @@ package com.rutvik.payment.local;
      if (current != 1 || available != 1) throw new org.springframework.dao.DataIntegrityViolationException("Incomplete wallet");
    }
  }
- 

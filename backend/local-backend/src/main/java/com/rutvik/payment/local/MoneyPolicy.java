@@ -3,6 +3,10 @@ package com.rutvik.payment.local;
 import java.math.BigDecimal;
 
 final class MoneyPolicy {
+   /** Expected pre-posting rejection. All other failures must escape settlement. */
+   static final class Declined extends IllegalStateException {
+     private Declined(String message) { super(message); }
+   }
    private MoneyPolicy() {}
    static void requireAmount(BigDecimal value){
      if(value==null||value.signum()<=0||value.scale()>2||value.precision()-value.scale()>17)
@@ -10,8 +14,8 @@ final class MoneyPolicy {
    }
    static void authorize(BigDecimal value,BigDecimal available,BigDecimal spent,BigDecimal limit){
      requireAmount(value);
-     if(available.compareTo(value)<0)throw new IllegalStateException("Insufficient balance");
-     if(spent.add(value).compareTo(limit)>0)throw new IllegalStateException("Daily transfer limit exceeded");
+     if(available.compareTo(value)<0)throw new Declined("Insufficient balance");
+     if(spent.add(value).compareTo(limit)>0)throw new Declined("Daily transfer limit exceeded");
    }
    static BigDecimal refund(BigDecimal paid,BigDecimal reversed,BigDecimal requested){
      BigDecimal remaining=paid.subtract(reversed);
@@ -21,4 +25,3 @@ final class MoneyPolicy {
      return amount;
    }
  }
- 

@@ -1,6 +1,9 @@
 package com.rutvik.payment.local;
 
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.*;
@@ -12,6 +15,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1")
 public class WalletController {
+  // Wire schemas document existing JDBC projection names without changing the Java controller API.
+  public record WalletView(UUID id, UUID owner_id, BigDecimal balance, long version) {}
+  public record ReconciliationView(UUID walletId, BigDecimal balance, BigDecimal ledgerBalance, boolean reconciled) {}
+  public record PaymentView(UUID id, String idempotency_key, UUID source_wallet, UUID destination_wallet,
+      BigDecimal amount, String status, UUID transfer_id, java.time.Instant created_at, long version,
+      @Schema(description="Returned on submission and submission replay") String statusUrl) {}
   public record TransferRequest(@NotNull UUID sourceWallet,@NotNull UUID destinationWallet,
       @NotNull @DecimalMin("0.01") @Digits(integer=17,fraction=2) BigDecimal amount) {}
   public record PaymentRequest(@NotNull UUID sourceWallet,@NotNull UUID destinationWallet,
@@ -28,6 +37,7 @@ public class WalletController {
    }
 
    @GetMapping("/wallets/{id}")
+   @ApiResponse(responseCode="200", content=@Content(mediaType="application/json",schema=@Schema(implementation=WalletView.class)))
    public Map<String,Object> get(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
      return service.get(id, jwt);
    }
@@ -51,12 +61,14 @@ public class WalletController {
    }
 
    @GetMapping("/wallets/{id}/reconciliation")
+   @ApiResponse(responseCode="200", content=@Content(mediaType="application/json",schema=@Schema(implementation=ReconciliationView.class)))
    public Map<String,Object> reconcile(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
      return service.reconcile(id, jwt);
    }
 
    @ResponseStatus(HttpStatus.ACCEPTED)
   @PostMapping("/payments")
+  @ApiResponse(responseCode="202", content=@Content(mediaType="application/json",schema=@Schema(implementation=PaymentView.class)))
    public Map<String,Object> payment(@Valid @RequestBody PaymentRequest request,@RequestHeader("Idempotency-Key") String key,
       @AuthenticationPrincipal Jwt jwt) {
      return service.payment(request, key, jwt);
@@ -83,6 +95,7 @@ public class WalletController {
    }
 
    @GetMapping("/payments/{id}")
+   @ApiResponse(responseCode="200", content=@Content(mediaType="application/json",schema=@Schema(implementation=PaymentView.class)))
    public Map<String,Object> paymentGet(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
      return service.paymentGet(id, jwt);
    }
