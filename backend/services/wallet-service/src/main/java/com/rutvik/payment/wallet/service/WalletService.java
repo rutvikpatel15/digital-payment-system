@@ -70,13 +70,13 @@ public class WalletService {
     if(!deposit.getWalletId().equals(id)||deposit.getAmount().compareTo(amount)!=0) throw new IllegalArgumentException("Idempotency key reused with different request");
     return deposit;
   }
-  @Transactional(readOnly=true) public boolean isReconciled(UUID walletId){
+  @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ) public boolean isReconciled(UUID walletId){
     Wallet wallet=get(walletId);
     return ledger.balanceFor(walletId.toString()).compareTo(wallet.getBalance())==0;
   }
   @Transactional(readOnly=true) public Page<LedgerEntry> ledger(UUID walletId,int page,int size){
     get(walletId);
-    if(page<0||size<1||size>100)throw new IllegalArgumentException("Invalid pagination");
-    return ledger.findByAccountId(walletId.toString(),PageRequest.of(page,size));
+    if(page<0||size<1||size>100||(long)page*size>Integer.MAX_VALUE)throw new IllegalArgumentException("Invalid pagination");
+    return ledger.findByAccountId(walletId.toString(),PageRequest.of(page,size,Sort.by("id")));
   }
 }
