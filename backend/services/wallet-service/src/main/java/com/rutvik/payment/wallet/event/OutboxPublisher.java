@@ -14,7 +14,9 @@ import java.util.concurrent.TimeUnit;
   @Transactional public void publish(){
     for(var event:events.unpublished()){
       try {kafka.send(event.getTopic(),event.getEventKey(),event.getPayload()).get(5,TimeUnit.SECONDS);event.markPublished();}
-      catch(Exception failure){throw new IllegalStateException("Could not publish outbox event "+event.getId(),failure);}
+      catch(Exception failure){
+        if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+        throw new IllegalStateException("Could not publish outbox event "+event.getId(),failure);}
     }
   }
 }

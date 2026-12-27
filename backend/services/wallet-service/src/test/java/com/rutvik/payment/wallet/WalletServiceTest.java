@@ -61,4 +61,65 @@ class WalletServiceTest {
     assertEquals(new BigDecimal("10.00"),wallet.getBalance());
     assertThrows(IllegalArgumentException.class,()->service.deposit("deposit-1",wallet.getId(),new BigDecimal("11.00")));
   }
+
+  @Test void invalidMoneyAndMissingKeysFailBeforeLocking() {
+    var wallets = mock(WalletRepository.class);
+    var transfers = mock(TransferRepository.class);
+    var deposits = mock(DepositRepository.class);
+    var service = new WalletService(wallets, transfers, mock(LedgerEntryRepository.class),
+        mock(OutboxRepository.class), deposits);
+    UUID from = UUID.randomUUID(), to = UUID.randomUUID();
+    for (var amount : java.util.Arrays.asList(null, BigDecimal.ZERO, new BigDecimal("-1"), new BigDecimal("1.001"))) {
+      assertThrows(IllegalArgumentException.class, () -> service.deposit("key", from, amount));
+      assertThrows(IllegalArgumentException.class, () -> service.transfer("key", new TransferRequest(from, to, amount)));
+    }
+    for (String key : java.util.Arrays.asList(null, " ")) {
+      assertThrows(IllegalArgumentException.class, () -> service.deposit(key, from, BigDecimal.ONE));
+      assertThrows(IllegalArgumentException.class, () -> service.transfer(key, new TransferRequest(from, to, BigDecimal.ONE)));
+    }
+    verifyNoInteractions(wallets, transfers, deposits);
+  }
+
+  @Test void dailyLimitCheckedUnderOrderedLocksBeforePosting() {
+    var wallets = mock(WalletRepository.class);
+    var transfers = mock(TransferRepository.class);
+    var ledger = mock(LedgerEntryRepository.class);
+    var outbox = mock(OutboxRepository.class);
+    var service = new WalletService(wallets, transfers, ledger, outbox, mock(DepositRepository.class));
+    var pair = new java.util.ArrayList<>(List.of(new Wallet(UUID.randomUUID()), new Wallet(UUID.randomUUID())));
+    pair.sort(java.util.Comparator.comparing(Wallet::getId));
+    var from = pair.getLast();
+    var to = pair.getFirst();
+    from.credit(BigDecimal.TEN);
+    for (var wallet : pair) when(wallets.lockById(wallet.getId())).thenReturn(Optional.of(wallet));
+    when(transfers.spentSince(eq(from.getId()), any())).thenReturn(new BigDecimal("9999.01"));
+    var request = new TransferRequest(from.getId(), to.getId(), BigDecimal.ONE);
+    var failure = assertThrows(IllegalStateException.class, () -> service.transfer("key", request));
+    assertEquals("Daily transfer limit exceeded", failure.getMessage());
+    var order = inOrder(wallets, transfers);
+    order.verify(wallets).lockById(to.getId());
+    order.verify(wallets).lockById(from.getId());
+    order.verify(transfers).spentSince(eq(from.getId()), any());
+    assertEquals(new BigDecimal("10.00"), from.getBalance());
+    assertEquals(new BigDecimal("0.00"), to.getBalance());
+    verifyNoInteractions(ledger, outbox);
+  }
+
+  @Test void ledgerRejectsOverflowAndDetectsProjectionMismatch() {
+    var wallets = mock(WalletRepository.class);
+    var ledger = mock(LedgerEntryRepository.class);
+    var service = new WalletService(wallets, mock(TransferRepository.class), ledger,
+        mock(OutboxRepository.class), mock(DepositRepository.class));
+    var wallet = new Wallet(UUID.randomUUID());
+    var id = wallet.getId();
+    assertThrows(IllegalArgumentException.class, () -> service.get(id));
+    when(wallets.findById(id)).thenReturn(Optional.of(wallet));
+    assertThrows(IllegalArgumentException.class, () -> service.ledger(id, -1, 20));
+    assertThrows(IllegalArgumentException.class, () -> service.ledger(id, 0, 0));
+    assertThrows(IllegalArgumentException.class, () -> service.ledger(id, 0, 101));
+    assertThrows(IllegalArgumentException.class, () -> service.ledger(id, Integer.MAX_VALUE, 100));
+    verifyNoInteractions(ledger);
+    when(ledger.balanceFor(id.toString())).thenReturn(BigDecimal.TEN);
+    assertFalse(service.isReconciled(id));
+  }
 }
