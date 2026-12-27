@@ -1,0 +1,7 @@
+# Scalability boundaries
+
+These results describe a two-account loopback workload on one laptop. Concurrency is a count of simultaneous virtual clients sharing two signed accounts. Authentication, HTTP, PostgreSQL, background processing and the receiver compete on the same host. Hardware, warm-up, batch size and polling affect comparisons. The two rounds run in order with growing history. They provide a smoke signal, not a sustained capacity or availability estimate.
+
+The benchmark supports 1, 5, 10, 25, 50, 100, 250 and 500 client tasks. Only 1, 5 and 10 were used. The launcher requires explicit opt-in above the conservative limits. Dataset options of 10,000 and 100,000 are unmeasured. Each historical payment also creates a transfer, two journal entries and trigger-generated records. Check free disk, CPU, memory, lock waits, connection waiters and drain duration before increasing a single parameter. Stop on unexpected errors, incomplete drains or any failed invariant. Large client counts can exceed the local connection pool and token lifetime.
+
+To distinguish hot wallets from broad demand, use a future separate experiment with many independently funded wallet pairs. Compare queue age, status polling volume, database acquisition latency and receiver retries before adjusting worker or pool sizes. Keep delivery idempotent and reconcile monetary state after every batch. Multi-host behavior, external TLS, real brokers, horizontal scaling and production capacity remain unverified.

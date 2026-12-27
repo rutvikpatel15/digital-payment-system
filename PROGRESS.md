@@ -147,3 +147,14 @@ Zero failures, errors or skips in the final run. The seven architecture checks a
 New suites include GatewayTest, SessionTest, ProfileContractTest, OutboxRecoveryTest, PaymentBoundaryTest, ReconciliationTest, NotificationDeliveryTest and Dashboard.test.tsx. Expanded WalletServiceTest, PostingIntegrationTest, WebhookIntegrationTest, WebhookSecurityTest, PaymentClientTest and LivePaymentTest. The frontend exposes the existing provider-wrapped application for jsdom. No additional dependencies were needed.
 
 Backend line coverage rose from 872/1088 (80.15%) to 1036/1090 (95.05%). Branches reached 471/535 (88.04%). SDK lines remained at 176/185. See [coverage](docs/TEST_COVERAGE.md), [strategy](docs/TEST_STRATEGY.md), [verification](docs/TESTING.md) and [defects and limitations](PROJECT_AUDIT.md). Phase 7 has not started.
+
+
+## Phase 7 complete — isolated performance measurements
+
+Before Phase 7 the 68 pending files through Phase 6 were committed in nine local commits ending at c086da4. The tree and index were clean. No push was performed.
+
+The first five-client pilot failed with a PostgreSQL lock cycle. The wallet lock correction and a new bounded regression test are described in [the audit](PROJECT_AUDIT.md). With the correction in place, two isolated comparisons completed 120 financial journeys across 1, 5 and 10 clients with no failed SDK calls or timeouts. A separate shared-wallet smoke recovered five expired jobs and a simulated receiver 503. All five Phase 7 database data directories were removed, including the failed pilot and final verification fixture.
+
+Final regression passed 118 backend, 18 independent SDK and 17 frontend tests, 153 in total including all previous 152. The production frontend build passed with the existing bundle warning. Backend line coverage was 1036/1090 (95.05%), branches 476/535 (88.97%), methods 450/509 (88.41%) and classes 98/111 (88.29%). Local, wallet, webhook and SDK line coverage remained 96.89%, 98.04%, 97.44% and 95.14%. Benchmark runs were separate from regression coverage.
+
+See [commands](docs/PERFORMANCE.md), [measurements](docs/BENCHMARK_RESULTS.md), [tuning](docs/PERFORMANCE_TUNING.md), [database evidence](docs/DATABASE_OPTIMIZATION.md) and [limitations](docs/SCALABILITY.md). Phase 8 has not started.

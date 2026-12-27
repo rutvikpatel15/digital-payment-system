@@ -56,3 +56,12 @@ The initial aggregate missed 216 lines. Auth and payment accounted for 112, with
 * Authorization depends on deployment boundaries. Several distributed service filter chains permit all requests. Gateway role checks do not establish ownership at those downstream endpoints. Local ownership checks run separately. Keep internal service listeners private.
 * Distributed refresh rotation currently uses a repository lookup without an explicit row lock. Sequential rotation is covered. Simultaneous use against a distributed auth database remains unverified. The local implementation uses a locking read.
 * No broker, external webhook destination or production account was used. Flyway warns that the installed release has tested support through PostgreSQL 17. Migration checks ran on isolated PostgreSQL 18.
+
+
+## Phase 7 performance audit
+
+The initial five-client pilot exposed a database deadlock during payment acceptance. The PostgreSQL trace showed a foreign-key KEY SHARE lock conflicting with wallet FOR UPDATE. PaymentRepository.lockFunds now uses FOR NO KEY UPDATE while retaining sorted UUID locking and the separate daily-spend read. A bounded regression test holds a destination key-share lock and verifies that a real posting commits with balanced journal entries. See [database plans](docs/DATABASE_OPTIMIZATION.md).
+
+Two fresh 1,000-payment fixtures compared internal polling at 1,500 and 200 ms after the lock correction. The faster schedule reduced completion latency but increased CPU and acceptance latency at ten clients. The four-connection pool reached eight sampled waiters. No global pool, index, migration, startup or scheduler default changes were warranted. See [results](docs/BENCHMARK_RESULTS.md) and [tuning](docs/PERFORMANCE_TUNING.md).
+
+The test-only Maven profile compiles SDK sources for a loopback client against the embedded server. It makes no changes to the SDK artifact. Only 1, 5 and 10 clients were exercised. Larger datasets and high concurrency remain opt-in and unverified. See [scope](docs/SCALABILITY.md).
