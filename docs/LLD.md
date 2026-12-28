@@ -1,9 +1,13 @@
 # Local implementation
+
+See the [low-level design](LOW_LEVEL_DESIGN.md) for class contracts. This page retains the launcher and request walkthroughs.
  
  ~~~mermaid
  classDiagram
   WalletController --> WalletService
-  WalletService --> MoneyPolicy
+  WalletService --> PaymentProcessing
+  PaymentProcessing --> MoneyPolicy
+  PaymentProcessing --> PaymentRepository
   WalletService --> PaymentRepository
   PaymentRepository --> JdbcTemplate
   AuthController --> AuthService

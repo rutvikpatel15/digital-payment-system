@@ -1,4 +1,6 @@
-# High-level design
+# Local runtime overview
+
+See [high-level design](HIGH_LEVEL_DESIGN.md) for system boundaries and the diagram directory.
 
 ~~~mermaid
  flowchart LR

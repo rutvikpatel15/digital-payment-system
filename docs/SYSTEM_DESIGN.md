@@ -1,4 +1,6 @@
-# High-level design
+# Earlier local design and measurements
+
+Use [the design index](README.md#system-design) for current local and distributed guarantees.
 
 ~~~mermaid
  flowchart LR
