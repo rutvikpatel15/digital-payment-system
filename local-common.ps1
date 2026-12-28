@@ -47,24 +47,45 @@ function Check {
   if(!$env:JAVA_HOME -or !(Test-Path "$env:JAVA_HOME\bin\javac.exe")){
     throw 'JAVA_HOME must point to a JDK 21 installation'
   }
-  foreach($name in @('java','javac','node','npm.cmd')){Require $name}
+  foreach($name in @('java','javac','node','npm.cmd','mvn.cmd')){Require $name}
   if((& "$env:JAVA_HOME\bin\javac.exe" -version) -notmatch '^javac 21[.]'){throw 'Java 21 required'}
    if((& "$Backend\mvnw.cmd" -version | Select-Object -First 1) -notmatch 'Maven 3[.]9[.]'){throw 'Maven 3.9 required'}
    $psql=PsqlPath
-   & $psql --version
+   $pgVersion=& $psql --version
+   if($pgVersion -notmatch 'PostgreSQL\) 18\.'){throw 'PostgreSQL 18 client required'}
+   $maven=(& mvn.cmd --version) -join ' '
+   if($maven -notmatch 'Apache Maven 3\.9\.' -or $maven -notmatch 'Java version: 21[.]'){throw 'Use Maven 3.9 with JDK 21'}
+   $node=& node --version
+   if($node -notmatch '^v(2[2-9]|[3-9][0-9])\.' -or [version]$node.TrimStart('v') -lt [version]'22.12.0'){throw 'Use Node 22.12+ or Node 24 LTS'}
+   $npm=& npm.cmd --version
+   Write-Host "Java 21, Maven 3.9, Node $node, npm $npm, $pgVersion"
    if($LASTEXITCODE){throw 'psql failed'}
+  if($Action -eq 'check' -and !(PortOpen 5435)){
+    Write-Warning 'Persistent mode needs PostgreSQL on localhost port 5435. start-demo.bat can run without that service.'
+    return
+  }
   if(-not (PortOpen 5435)){throw 'PostgreSQL is not accepting connections on localhost:5435'}
   $service=Get-Service postgresql-x64-18 -ErrorAction SilentlyContinue
   if($service -and $service.Status -ne 'Running'){throw 'PostgreSQL 18 Windows service is stopped'}
   Write-Host 'PASS: Java, Maven, Node, npm, PostgreSQL 18 and port 5435 are available'
 }
 function EnvFile {
+  $seen=@{}
   $path=Join-Path $Project '.env'
   if(-not(Test-Path -LiteralPath $path)){throw "Missing $path. Run setup-local.bat first."}
   foreach($line in Get-Content -LiteralPath $path -Encoding UTF8){
-    if($line -cmatch '^(DB_HOST|DB_PORT|DB_NAME|DB_USERNAME|DB_PASSWORD|TEST_DB_NAME|TEST_DB_USERNAME|TEST_DB_PASSWORD|JWT_SECRET|LOCAL_DEMO_SEED|DEMO_PASSWORD|ADMIN_PASSWORD|VITE_API_BASE_URL)=(.*)$'){
+    if($line -cmatch '^(DB_HOST|DB_PORT|DB_NAME|DB_USERNAME|DB_PASSWORD|TEST_DB_NAME|TEST_DB_USERNAME|TEST_DB_PASSWORD|JWT_SECRET|LOCAL_DEMO_SEED|DEMO_PASSWORD|ADMIN_PASSWORD|WEBHOOK_MASTER_KEY|WEBHOOK_DESTINATIONS|LOCAL_OUTBOX_POLL_MS|JOBS_WORKERS|JOBS_BATCH|WEBHOOKS_POLL|WEBHOOKS_WORKERS|WEBHOOKS_ATTEMPTS|LOGGING_LEVEL_ROOT|VITE_API_BASE_URL)=(.*)$'){
+      if($seen.ContainsKey($Matches[1])){throw "Duplicate setting $($Matches[1])"}
+      $seen[$Matches[1]]=$true
       [Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process')
     }
+  }
+  if([Text.Encoding]::UTF8.GetByteCount([string]$env:JWT_SECRET) -lt 32){throw 'JWT_SECRET needs at least 32 UTF-8 bytes'}
+  if($env:LOCAL_DEMO_SEED -eq 'true' -and ($env:DEMO_PASSWORD.Length -lt 12 -or $env:ADMIN_PASSWORD.Length -lt 12)){throw 'Seed passwords need 12 or more characters'}
+  if($env:WEBHOOK_DESTINATIONS -and [Text.Encoding]::UTF8.GetByteCount([string]$env:WEBHOOK_MASTER_KEY) -lt 32){throw 'WEBHOOK_MASTER_KEY needs 32 bytes for enabled destinations'}
+  foreach($key in 'LOCAL_OUTBOX_POLL_MS','JOBS_WORKERS','JOBS_BATCH','WEBHOOKS_POLL','WEBHOOKS_WORKERS','WEBHOOKS_ATTEMPTS'){
+    $value=[Environment]::GetEnvironmentVariable($key)
+    if($value -and $value -notmatch '^[1-9][0-9]{0,7}$'){throw "Use a positive integer for $key"}
   }
   $env:VITE_API_BASE_URL=$Server
   if($env:DB_HOST -ne 'localhost' -or $env:DB_PORT -ne '5435' -or $env:DB_NAME -ne $Database -or $env:TEST_DB_NAME -ne $TestDatabase -or $env:DB_USERNAME -ne $Role -or $env:TEST_DB_USERNAME -ne $TestRole){throw 'Check database names, roles and host in .env against .env.example'}
@@ -133,29 +154,22 @@ function Read-LocalPassword([string]$login){
       $appSecret=RandomSecret;$testSecret=RandomSecret;$jwt=RandomSecret;$demo=RandomSecret;$adminDemo=RandomSecret
       if($configured[$Role] -eq 'set'){$appSecret=Read-LocalPassword $Role}
        if($configured[$TestRole] -eq 'set'){$testSecret=Read-LocalPassword $TestRole}
-       @(
+       $settings=@(
          'DB_HOST=localhost','DB_PORT=5435',"DB_NAME=$Database","DB_USERNAME=$Role","DB_PASSWORD=$appSecret",
         "TEST_DB_NAME=$TestDatabase","TEST_DB_USERNAME=$TestRole","TEST_DB_PASSWORD=$testSecret",
         'SPRING_PROFILES_ACTIVE=local',"JWT_SECRET=$jwt",'LOCAL_DEMO_SEED=true',"DEMO_PASSWORD=$demo","ADMIN_PASSWORD=$adminDemo",
         "VITE_API_BASE_URL=http://localhost:$BackendPort"
-      ) | Set-Content -LiteralPath $envPath -Encoding utf8
-      Write-Host 'Created ignored .env with random local credentials. Do not share this file.'
+        "WEBHOOK_MASTER_KEY=$(RandomSecret)",'WEBHOOK_DESTINATIONS='
+      )
+      $stream=[IO.File]::Open($envPath,'CreateNew','Write','None')
+      try {
+        $bytes=[Text.Encoding]::UTF8.GetBytes(($settings -join [Environment]::NewLine)+[Environment]::NewLine)
+        $stream.Write($bytes,0,$bytes.Length)
+      } finally {$stream.Dispose()}
+      Write-Host 'Created ignored .env. Keep local credentials private.'
     } else {
-       $lines=@(Get-Content -LiteralPath $envPath -Encoding UTF8)
-       $changed=$false
-       foreach($field in @('DB_PASSWORD','TEST_DB_PASSWORD','JWT_SECRET','DEMO_PASSWORD','ADMIN_PASSWORD')){
-         $existing=@($lines | Where-Object { $_.StartsWith("$field=") })
-         if($existing.Count -gt 1){throw "Duplicate $field in .env"}
-         if($existing.Count -eq 1 -and $existing[0].Length -gt ($field.Length+1)){continue}
-         $value=RandomSecret
-         if($field -eq 'DB_PASSWORD' -and $configured[$Role] -eq 'set'){$value=Read-LocalPassword $Role}
-         if($field -eq 'TEST_DB_PASSWORD' -and $configured[$TestRole] -eq 'set'){$value=Read-LocalPassword $TestRole}
-         $lines=@($lines | Where-Object {$_ -ne "$field="}) + "$field=$value"
-         $changed=$true
-       }
-       if($changed){$lines | Set-Content -LiteralPath $envPath -Encoding UTF8}
-       Write-Host 'Preserved existing credentials'
-     }
+      Write-Host 'Using the existing .env without modifying it. Complete missing values manually.'
+    }
     EnvFile
     foreach($pair in @(@($Role,$env:DB_PASSWORD),@($TestRole,$env:TEST_DB_PASSWORD))){
       if($configured[$pair[0]] -eq 'set'){continue}
@@ -368,7 +382,7 @@ function StopProjectProcesses {
   }
 }
 function Protect-Text([string]$line){
-  foreach($key in 'DB_PASSWORD','TEST_DB_PASSWORD','JWT_SECRET','DEMO_PASSWORD','ADMIN_PASSWORD','PGPASSWORD'){
+  foreach($key in 'DB_PASSWORD','TEST_DB_PASSWORD','JWT_SECRET','WEBHOOK_MASTER_KEY','DEMO_PASSWORD','ADMIN_PASSWORD','PGPASSWORD'){
     $value=[Environment]::GetEnvironmentVariable($key)
     if($value){$line=$line.Replace($value,'[redacted]')}
   }
@@ -472,7 +486,7 @@ function Confirm-Startup {
 function StartLocal {
   EnvFile
   Check
-  StopProjectProcesses
+  if($Action -eq 'restart'){StopProjectProcesses}
   Assert-FreePorts
   Assert-LocalDatabase
   if(!(Test-Path $Vite)){throw 'Vite missing. Run install-dependencies.bat'}
@@ -482,7 +496,7 @@ function StartLocal {
     $options=@(('"'+$Vite+'"'),'--host','127.0.0.1','--port',"$FrontendPort",'--strictPort')
     $removed=@{}
     try {
-      foreach($key in 'DB_PASSWORD','TEST_DB_PASSWORD','JWT_SECRET','DEMO_PASSWORD','ADMIN_PASSWORD','PGPASSWORD'){
+      foreach($key in 'DB_PASSWORD','TEST_DB_PASSWORD','JWT_SECRET','WEBHOOK_MASTER_KEY','DEMO_PASSWORD','ADMIN_PASSWORD','PGPASSWORD'){
         $removed[$key]=[Environment]::GetEnvironmentVariable($key)
         [Environment]::SetEnvironmentVariable($key,$null,'Process')
       }

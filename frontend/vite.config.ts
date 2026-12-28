@@ -3,7 +3,7 @@ import tailwind from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const target = 'http://127.0.0.1:8181';
+const target = process.env.VITE_API_BASE_URL || 'http://127.0.0.1:8181';
 export default defineConfig({
   plugins: [react(), tailwind(), {
     name: 'local-shutdown',

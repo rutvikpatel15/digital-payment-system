@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
  $root=Split-Path $PSScriptRoot
  $source=Get-Content (Join-Path $root 'local-common.ps1') -Raw
 $source=$source.Replace('$Project=$PSScriptRoot','$Project=$root').Replace([string][char]13,'')
- . ([scriptblock]::Create($source.Substring(0,$source.LastIndexOf('try {' + [char]10 + '  switch'))))
+ . ([scriptblock]::Create($source.Substring(0,$source.LastIndexOf('try {' + [char]10 + '  foreach(')))) -Action check
  $Project=Join-Path $root ('logs\check-'+[guid]::NewGuid())
  New-Item -ItemType Directory -Path $Project -Force | Out-Null
  function AdminPsql {return $script:state}
@@ -21,7 +21,12 @@ $source=$source.Replace('$Project=$PSScriptRoot','$Project=$root').Replace([stri
    $script:state='set'
    Initialize-LocalCredentials
    if($script:writes -ne 2 -or (Get-FileHash $file).Hash -ne $digest){throw 'Existing credentials changed'}
-   Write-Host 'PASS partial setup and rerun with simulated roles'
+   [IO.File]::WriteAllText($file,"JWT_SECRET=short")
+   $digest=(Get-FileHash $file).Hash
+   $rejected=$false
+   try {Initialize-LocalCredentials} catch {$rejected=$_.Exception.Message -like '*JWT_SECRET*'}
+   if(!$rejected -or (Get-FileHash $file).Hash -ne $digest){throw 'Incomplete configuration was modified or accepted'}
+   Write-Host 'PASS partial setup, rerun and rejection of incomplete settings with simulated roles'
  } finally {
    $file=Join-Path $Project '.env'
    if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file}
