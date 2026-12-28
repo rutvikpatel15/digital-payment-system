@@ -1,0 +1,502 @@
+{
+  "put /api/v1/webhooks/{id}": {
+    "tag": "Webhooks",
+    "summary": "Replace an allowlisted destination and rotate the signing secret",
+    "request": {
+      "destination": "http://127.0.0.1:9000/events"
+    },
+    "response": {
+      "subscription": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "destination": "http://127.0.0.1:9000/events",
+        "enabled": true,
+        "createdAt": "2026-12-28T10:00:00Z"
+      },
+      "secret": "<one-time signing secret>"
+    }
+  },
+  "delete /api/v1/webhooks/{id}": {
+    "tag": "Webhooks",
+    "summary": "Remove a subscription and its delivery history"
+  },
+  "put /api/v1/webhooks/{id}/state": {
+    "tag": "Webhooks",
+    "summary": "Pause or resume delivery for this subscription",
+    "request": {
+      "enabled": false
+    },
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "destination": "http://127.0.0.1:9000/events",
+      "enabled": false,
+      "createdAt": "2026-12-28T10:00:00Z"
+    }
+  },
+  "get /api/v1/users/{id}": {
+    "tag": "Users",
+    "summary": "Read the user profile",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "display_name": "Demo Buyer"
+    }
+  },
+  "put /api/v1/users/{id}": {
+    "tag": "Users",
+    "summary": "Save the display name and phone",
+    "request": {
+      "displayName": "Demo Buyer",
+      "phone": "1234567890"
+    },
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "display_name": "Demo Buyer"
+    }
+  },
+  "get /api/v1/webhooks": {
+    "tag": "Webhooks",
+    "summary": "List owned webhook subscriptions",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "destination": "http://127.0.0.1:9000/events",
+        "enabled": true,
+        "createdAt": "2026-12-28T10:00:00Z"
+      }
+    ]
+  },
+  "post /api/v1/webhooks": {
+    "tag": "Webhooks",
+    "summary": "Register an allowlisted destination and save its one-time signing secret",
+    "request": {
+      "destination": "http://127.0.0.1:9000/events"
+    },
+    "response": {
+      "subscription": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "destination": "http://127.0.0.1:9000/events",
+        "enabled": true,
+        "createdAt": "2026-12-28T10:00:00Z"
+      },
+      "secret": "<one-time signing secret>"
+    }
+  },
+  "post /api/v1/webhooks/{id}/rotate": {
+    "tag": "Webhooks",
+    "summary": "Invalidate the previous secret and issue a replacement",
+    "response": {
+      "subscription": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "destination": "http://127.0.0.1:9000/events",
+        "enabled": true,
+        "createdAt": "2026-12-28T10:00:00Z"
+      },
+      "secret": "<one-time signing secret>"
+    }
+  },
+  "post /api/v1/webhooks/{id}/deliveries/{delivery}/retry": {
+    "tag": "Webhooks",
+    "summary": "Schedule another attempt cycle for a dead letter on an enabled subscription"
+  },
+  "post /api/v1/wallets": {
+    "tag": "Wallets",
+    "summary": "Create or retrieve the wallet for the authenticated owner",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "owner_id": "11111111-1111-4111-8111-111111111111",
+      "balance": 0
+    }
+  },
+  "post /api/v1/wallets/{id}/deposits": {
+    "tag": "Deposits",
+    "summary": "Credit simulated funds using a unique deposit key",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "wallet_id": "11111111-1111-4111-8111-111111111111",
+      "amount": 100
+    }
+  },
+  "post /api/v1/wallets/transfers": {
+    "tag": "Transfers",
+    "summary": "Post a direct transfer between different wallets with a key of up to 248 characters",
+    "request": {
+      "sourceWallet": "11111111-1111-4111-8111-111111111111",
+      "destinationWallet": "22222222-2222-4222-8222-222222222222",
+      "amount": 5
+    },
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "source_wallet": "11111111-1111-4111-8111-111111111111",
+      "destination_wallet": "22222222-2222-4222-8222-222222222222",
+      "amount": 5,
+      "created_at": "2026-12-28T10:00:00Z"
+    }
+  },
+  "get /api/v1/payments": {
+    "tag": "Payments",
+    "summary": "List outgoing payments for a wallet",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "source_wallet": "11111111-1111-4111-8111-111111111111",
+        "destination_wallet": "22222222-2222-4222-8222-222222222222",
+        "amount": 5,
+        "created_at": "2026-12-28T10:00:00Z",
+        "status": "COMPLETED",
+        "transfer_id": "11111111-1111-4111-8111-111111111111"
+      }
+    ]
+  },
+  "post /api/v1/payments": {
+    "tag": "Payments",
+    "summary": "Accept a payment and poll its ID until settlement",
+    "request": {
+      "sourceWallet": "11111111-1111-4111-8111-111111111111",
+      "destinationWallet": "22222222-2222-4222-8222-222222222222",
+      "amount": 5
+    },
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "source_wallet": "11111111-1111-4111-8111-111111111111",
+      "destination_wallet": "22222222-2222-4222-8222-222222222222",
+      "amount": 5,
+      "created_at": "2026-12-28T10:00:00Z",
+      "status": "PENDING",
+      "transfer_id": null,
+      "statusUrl": "/api/v1/payments/11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "post /api/v1/payments/{id}/refund": {
+    "tag": "Refunds",
+    "summary": "Reverse remaining funds or supply amount and an Idempotency-Key of at most 120 characters for a partial refund",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "payment_id": "11111111-1111-4111-8111-111111111111",
+      "status": "COMPLETED",
+      "amount": 3,
+      "transfer_id": "11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "get /api/v1/payments/{id}/dispute": {
+    "tag": "Payments",
+    "summary": "Read the payment dispute",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "payment_id": "11111111-1111-4111-8111-111111111111",
+      "reason": "Check amount",
+      "status": "OPEN"
+    }
+  },
+  "post /api/v1/payments/{id}/dispute": {
+    "tag": "Payments",
+    "summary": "Open a dispute on settled funds with a reason of 1–500 characters",
+    "request": {
+      "reason": "Check amount"
+    },
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "payment_id": "11111111-1111-4111-8111-111111111111",
+      "reason": "Check amount",
+      "status": "OPEN"
+    }
+  },
+  "post /api/v1/payments/{id}/cancel": {
+    "tag": "Payments",
+    "summary": "Cancel a payment before settlement",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "source_wallet": "11111111-1111-4111-8111-111111111111",
+      "destination_wallet": "22222222-2222-4222-8222-222222222222",
+      "amount": 5,
+      "created_at": "2026-12-28T10:00:00Z",
+      "status": "CANCELLED",
+      "transfer_id": null
+    }
+  },
+  "get /api/v1/beneficiaries": {
+    "tag": "Beneficiaries",
+    "summary": "List saved recipients",
+    "response": [
+      {
+        "wallet_id": "22222222-2222-4222-8222-222222222222",
+        "nickname": "Recipient"
+      }
+    ]
+  },
+  "post /api/v1/beneficiaries": {
+    "tag": "Beneficiaries",
+    "summary": "Save or rename another wallet using a nickname of 1–80 characters"
+  },
+  "post /api/v1/auth/register": {
+    "tag": "Authentication",
+    "summary": "Register a customer using a unique email and an 8–100 character password",
+    "request": {
+      "email": "buyer@example.test",
+      "password": "<generated-password>"
+    },
+    "response": {
+      "accessToken": "<access token>",
+      "refreshToken": "<refresh token>",
+      "tokenType": "Bearer",
+      "expiresIn": 900
+    }
+  },
+  "post /api/v1/auth/refresh": {
+    "tag": "Authentication",
+    "summary": "Rotate a refresh token once and replace both tokens",
+    "request": {
+      "refreshToken": "<refresh token>"
+    },
+    "response": {
+      "accessToken": "<access token>",
+      "refreshToken": "<refresh token>",
+      "tokenType": "Bearer",
+      "expiresIn": 900
+    }
+  },
+  "post /api/v1/auth/password": {
+    "tag": "Authentication",
+    "summary": "Change the password using 12–72 new characters and invalidate refresh sessions",
+    "request": {
+      "currentPassword": "<generated-password>",
+      "newPassword": "<new-random-password>"
+    }
+  },
+  "post /api/v1/auth/logout": {
+    "tag": "Authentication",
+    "summary": "Revoke the supplied refresh token",
+    "request": {
+      "refreshToken": "<refresh token>"
+    }
+  },
+  "post /api/v1/auth/login": {
+    "tag": "Authentication",
+    "summary": "Exchange account credentials for a 15 minute access token and refresh session",
+    "request": {
+      "email": "buyer@example.test",
+      "password": "<generated-password>"
+    },
+    "response": {
+      "accessToken": "<access token>",
+      "refreshToken": "<refresh token>",
+      "tokenType": "Bearer",
+      "expiresIn": 900
+    }
+  },
+  "post /api/v1/admin/disputes/{id}/resolve": {
+    "tag": "Administration",
+    "summary": "Resolve a dispute and optionally refund the remaining balance",
+    "request": {
+      "approve": false,
+      "decision": "Reviewed"
+    },
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "payment_id": "11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "get /api/v1/webhooks/{id}/deliveries": {
+    "tag": "Webhooks",
+    "summary": "List delivery history or filter to dead letters with failed=true",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "eventId": "11111111-1111-4111-8111-111111111111",
+        "type": "payment.created",
+        "status": "DELIVERED",
+        "attempts": 1
+      }
+    ]
+  },
+  "get /api/v1/webhooks/{id}/deliveries/{delivery}/attempts": {
+    "tag": "Webhooks",
+    "summary": "Inspect attempts for a delivery",
+    "response": [
+      {
+        "attempt": 1,
+        "httpStatus": 204,
+        "outcome": "HTTP"
+      }
+    ]
+  },
+  "get /api/v1/wallets/{id}": {
+    "tag": "Wallets",
+    "summary": "Read the wallet balance",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "owner_id": "11111111-1111-4111-8111-111111111111",
+      "balance": 95,
+      "version": 5
+    }
+  },
+  "get /api/v1/wallets/{id}/transfers": {
+    "tag": "Transfers",
+    "summary": "List incoming and outgoing transfers, newest first",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "source_wallet": "11111111-1111-4111-8111-111111111111",
+        "destination_wallet": "22222222-2222-4222-8222-222222222222",
+        "amount": 5,
+        "created_at": "2026-12-28T10:00:00Z"
+      }
+    ]
+  },
+  "get /api/v1/wallets/{id}/reconciliation": {
+    "tag": "Reconciliation",
+    "summary": "Compare the wallet balance with its ledger and available funds",
+    "response": {
+      "walletId": "11111111-1111-4111-8111-111111111111",
+      "balance": 95,
+      "ledgerBalance": 95,
+      "reconciled": true
+    }
+  },
+  "get /api/v1/wallets/{id}/ledger": {
+    "tag": "Transaction history",
+    "summary": "Read up to 100 signed ledger movements",
+    "response": [
+      {
+        "operation_id": "11111111-1111-4111-8111-111111111111",
+        "amount": -5,
+        "created_at": "2026-12-28T10:00:00Z"
+      }
+    ]
+  },
+  "get /api/v1/wallets/{id}/export": {
+    "tag": "Transaction history",
+    "summary": "Export up to 10000 ledger entries as CSV"
+  },
+  "get /api/v1/users/{id}/notifications": {
+    "tag": "Users",
+    "summary": "List recent account notifications",
+    "response": [
+      {
+        "topic": "payment.completed"
+      }
+    ]
+  },
+  "get /api/v1/transactions": {
+    "tag": "Transaction history",
+    "summary": "Search operation IDs between inclusive dates, 25 entries per page",
+    "response": [
+      {
+        "operation_id": "11111111-1111-4111-8111-111111111111",
+        "amount": -5,
+        "created_at": "2026-12-28T10:00:00Z"
+      }
+    ]
+  },
+  "get /api/v1/payments/{id}": {
+    "tag": "Payments",
+    "summary": "Read the current payment state",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "source_wallet": "11111111-1111-4111-8111-111111111111",
+      "destination_wallet": "22222222-2222-4222-8222-222222222222",
+      "amount": 5,
+      "created_at": "2026-12-28T10:00:00Z",
+      "status": "COMPLETED",
+      "transfer_id": "11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "get /api/v1/payments/{id}/document": {
+    "tag": "Receipts",
+    "summary": "Download a PDF payment receipt"
+  },
+  "get /api/v1/auth/sessions": {
+    "tag": "Authentication",
+    "summary": "List active refresh sessions",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "expires_at": "2026-12-28T10:00:00Z"
+      }
+    ]
+  },
+  "get /api/v1/auth/me": {
+    "tag": "Authentication",
+    "summary": "Read the signed-in identity",
+    "response": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "email": "buyer@example.test",
+      "role": "CUSTOMER"
+    }
+  },
+  "get /api/v1/admin/refunds": {
+    "tag": "Administration",
+    "summary": "List the latest 100 reversals",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "payment_id": "11111111-1111-4111-8111-111111111111",
+        "status": "COMPLETED",
+        "amount": 3,
+        "transfer_id": "11111111-1111-4111-8111-111111111111"
+      }
+    ]
+  },
+  "get /api/v1/admin/reconciliation": {
+    "tag": "Administration",
+    "summary": "Check wallet and ledger mismatches",
+    "response": {
+      "wallets": 2,
+      "mismatches": 0
+    }
+  },
+  "get /api/v1/admin/queue": {
+    "tag": "Administration",
+    "summary": "Inspect internal queue counts by status",
+    "response": [
+      {
+        "status": "SUCCESS",
+        "jobs": 2
+      }
+    ]
+  },
+  "get /api/v1/admin/overview": {
+    "tag": "Administration",
+    "summary": "Read account and transaction totals",
+    "response": {
+      "users": 2,
+      "transactions": 1
+    }
+  },
+  "get /api/v1/admin/disputes": {
+    "tag": "Administration",
+    "summary": "List open disputes",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "payment_id": "11111111-1111-4111-8111-111111111111",
+        "reason": "Check amount",
+        "status": "OPEN"
+      }
+    ]
+  },
+  "get /api/v1/admin/analytics": {
+    "tag": "Administration",
+    "summary": "Summarize payment volume by day or month",
+    "response": [
+      {
+        "day": "2026-12-28",
+        "volume": 20,
+        "operations": 1
+      }
+    ]
+  },
+  "get /api/v1/admin/accounts": {
+    "tag": "Administration",
+    "summary": "List the latest 100 accounts",
+    "response": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "email": "buyer@example.test",
+        "role": "CUSTOMER"
+      }
+    ]
+  },
+  "delete /api/v1/auth/sessions/{id}": {
+    "tag": "Authentication",
+    "summary": "Revoke one owned session"
+  }
+}

@@ -1,890 +1,2040 @@
 {
   "info": {
-    "name": "digital-payment-system local API",
+    "name": "Digital Payment System - Local v1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Synthetic local API requests. Set IDs and credentials in the environment. These assertions have not been executed."
+    "description": "Run 01 through 07 on a fresh local environment. 08–12 are manual alternatives. Use dummy funds only."
   },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if(!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):[0-9]{1,5}$/.test(pm.variables.get(\"baseUrl\"))) { pm.execution.skipRequest(); }"
+        ]
+      }
+    }
+  ],
   "item": [
     {
-      "name": "POST /api/v1/auth/register",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+      "name": "01 Registration and authentication",
+      "item": [
+        {
+          "name": "buyer / register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "description": "Register a customer using a unique email and an 8–100 character password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/auth/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "auth",
-            "register"
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for(const key of [\"paymentKey\",\"depositKey\",\"transferKey\",\"refundKey\",\"paymentId\",\"polls\"]) pm.environment.unset(key);",
+                  "if(!pm.environment.get(\"password\")) pm.environment.set(\"password\",pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "for(const key of [\"email\",\"recipientEmail\"]) if(!pm.environment.get(key)) pm.environment.set(key,pm.variables.replaceIn(\"{{$guid}}@example.test\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture accessToken\",()=>{pm.expect(data.accessToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"accessToken\",data.accessToken);});",
+                  "pm.test(\"Capture refreshToken\",()=>{pm.expect(data.refreshToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"refreshToken\",data.refreshToken);});"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/auth/login",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+          "name": "buyer / login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Exchange account credentials for a 15 minute access token and refresh session",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "auth",
-            "login"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture accessToken\",()=>{pm.expect(data.accessToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"accessToken\",data.accessToken);});",
+                  "pm.test(\"Capture refreshToken\",()=>{pm.expect(data.refreshToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"refreshToken\",data.refreshToken);});"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/auth/refresh",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+          "name": "buyer / refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "description": "Rotate a refresh token once and replace both tokens",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/auth/refresh",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "auth",
-            "refresh"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture accessToken\",()=>{pm.expect(data.accessToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"accessToken\",data.accessToken);});",
+                  "pm.test(\"Capture refreshToken\",()=>{pm.expect(data.refreshToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"refreshToken\",data.refreshToken);});"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/auth/logout",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+          "name": "buyer / me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "Read the signed-in identity"
           },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/auth/logout",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "auth",
-            "logout"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture ownerId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"ownerId\",data.id);});"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "GET /api/v1/auth/me",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/auth/me",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "auth",
-            "me"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "GET /api/v1/users/{id}",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/users/{{id}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "users",
-            "{id}"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "PUT /api/v1/users/{id}",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+          "name": "buyer / open wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets?ownerId={{ownerId}}",
+            "description": "Create or retrieve the wallet for the authenticated owner"
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/users/{{id}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "users",
-            "{id}"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture walletId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"walletId\",data.id);});"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"displayName\": \"Synthetic User\",\n  \"phone\": \"+10000000000\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "recipient / register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "description": "Register a customer using a unique email and an 8–100 character password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{recipientEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/wallets",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
           },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/wallets",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "wallets"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "GET /api/v1/wallets/{id}",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/wallets/{{id}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "wallets",
-            "{id}"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/wallets/{id}/deposits",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/wallets/{{id}}/deposits",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "wallets",
-            "{id}",
-            "deposits"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "GET /api/v1/wallets/{id}/reconciliation",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/wallets/{{id}}/reconciliation",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "wallets",
-            "{id}",
-            "reconciliation"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "GET /api/v1/wallets/{id}/ledger",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/wallets/{{id}}/ledger",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "wallets",
-            "{id}",
-            "ledger"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/wallets/transfers",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/wallets/transfers",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "wallets",
-            "transfers"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture recipientToken\",()=>{pm.expect(data.accessToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"recipientToken\",data.accessToken);});"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"sourceWallet\": \"{{sourceWallet}}\",\n  \"destinationWallet\": \"{{destinationWallet}}\",\n  \"amount\": 1.0\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/payments",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+          "name": "recipient / login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Exchange account credentials for a 15 minute access token and refresh session",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{recipientEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/payments",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "payments"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture recipientToken\",()=>{pm.expect(data.accessToken).to.be.a(\"string\").and.not.empty; pm.environment.set(\"recipientToken\",data.accessToken);});"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"sourceWallet\": \"{{sourceWallet}}\",\n  \"destinationWallet\": \"{{destinationWallet}}\",\n  \"amount\": 1.0\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "recipient / me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{recipientToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "Read the signed-in identity"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture recipientId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"recipientId\",data.id);});"
+                ]
+              }
             }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "GET /api/v1/payments/{id}",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/payments/{{id}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "payments",
-            "{id}"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/payments/{id}/refund",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/payments/{{id}}/refund",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "payments",
-            "{id}",
-            "refund"
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "GET /api/v1/payments",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/payments",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "payments"
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"sourceWallet\": \"{{sourceWallet}}\",\n  \"destinationWallet\": \"{{destinationWallet}}\",\n  \"amount\": 1.0\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "POST /api/v1/ledger/wallets/{id}/reconcile",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
+          "name": "recipient / open wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{recipientToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets?ownerId={{recipientId}}",
+            "description": "Create or retrieve the wallet for the authenticated owner"
           },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/ledger/wallets/{{id}}/reconcile",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "ledger",
-            "wallets",
-            "{id}",
-            "reconcile"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture destinationWallet\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"destinationWallet\",data.id);});"
+                ]
+              }
+            }
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
         }
       ]
     },
     {
-      "name": "GET /api/v1/ledger/wallets/{id}/runs",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/ledger/wallets/{{id}}/runs",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "ledger",
-            "wallets",
-            "{id}",
-            "runs"
-          ]
-        }
-      },
-      "event": [
+      "name": "02 Wallet deposit and transfer",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
+          "name": "Credit simulated funds using a unique deposit key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{depositKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}/deposits?amount=100",
+            "description": "Credit simulated funds using a unique deposit key"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"depositKey\")) pm.environment.set(\"depositKey\",pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post a direct transfer between different wallets with a key of up to 248 characters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{transferKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/transfers",
+            "description": "Post a direct transfer between different wallets with a key of up to 248 characters",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceWallet\": \"{{walletId}}\",\n  \"destinationWallet\": \"{{destinationWallet}}\",\n  \"amount\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"transferKey\")) pm.environment.set(\"transferKey\",pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture transactionId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"transactionId\",data.id);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the wallet balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}",
+            "description": "Read the wallet balance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Balance\",()=>pm.expect(data.balance).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "GET /api/v1/notifications/{id}",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/notifications/{{id}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "notifications",
-            "{id}"
-          ]
-        }
-      },
-      "event": [
+      "name": "03 Payment creation and completion",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
+          "name": "Accept a payment and poll its ID until settlement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{paymentKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments",
+            "description": "Accept a payment and poll its ID until settlement",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceWallet\": \"{{walletId}}\",\n  \"destinationWallet\": \"{{destinationWallet}}\",\n  \"amount\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"paymentKey\")) pm.environment.set(\"paymentKey\",pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(202));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture paymentId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"paymentId\",data.id);});",
+                  "pm.environment.set(\"polls\",0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wait for settlement",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}",
+            "description": "Read the current payment state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "const n=Number(pm.environment.get(\"polls\")||0)+1; pm.environment.set(\"polls\",n);",
+                  "if(data.status===\"PENDING\" && n<40){ setTimeout(()=>pm.execution.setNextRequest(pm.info.requestName),500); } else { pm.test(\"Settled\",()=>pm.expect(data.status).to.equal(\"COMPLETED\")); if(data.status!==\"COMPLETED\") pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "GET /api/v1/notifications",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/notifications",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "notifications"
+      "name": "04 Partial and remaining refund",
+      "item": [
+        {
+          "name": "Refund part",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{refundKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/refund?amount=3",
+            "description": "Reverse remaining funds or supply amount and an Idempotency-Key of at most 120 characters for a partial refund"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"refundKey\")) pm.environment.set(\"refundKey\",pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture refundId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"refundId\",data.id);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refund remainder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/refund",
+            "description": "Reverse remaining funds or supply amount and an Idempotency-Key of at most 120 characters for a partial refund"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture refundId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"refundId\",data.id);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check final state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}",
+            "description": "Read the current payment state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Fully refunded\",()=>pm.expect(data.status).to.equal(\"REFUNDED\"));"
+                ]
+              }
+            }
           ]
         }
-      },
-      "event": [
+      ]
+    },
+    {
+      "name": "05 Transaction history and receipts",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful response\", function () { pm.expect(pm.response.code).to.be.within(200,299); });"
-            ]
-          }
+          "name": "Search operation IDs between inclusive dates, 25 entries per page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions?walletId={{walletId}}&page=0",
+            "description": "Search operation IDs between inclusive dates, 25 entries per page"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List incoming and outgoing transfers, newest first",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}/transfers?page=0&size=20",
+            "description": "List incoming and outgoing transfers, newest first"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read up to 100 signed ledger movements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}/ledger",
+            "description": "Read up to 100 signed ledger movements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List outgoing payments for a wallet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments?walletId={{walletId}}&page=0&size=20",
+            "description": "List outgoing payments for a wallet"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download a PDF payment receipt",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/document",
+            "description": "Download a PDF payment receipt"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "pm.test(\"Media type\",()=>pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export up to 10000 ledger entries as CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}/export",
+            "description": "Export up to 10000 ledger entries as CSV"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "pm.test(\"Media type\",()=>pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Webhook configuration",
+      "item": [
+        {
+          "name": "Register an allowlisted destination and save its one-time signing secret",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks",
+            "description": "Register an allowlisted destination and save its one-time signing secret",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination\": \"{{webhookUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"webhookUrl\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture subscriptionId\",()=>{pm.expect(data.subscription.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"subscriptionId\",data.subscription.id);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List owned webhook subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks?page=0&size=20",
+            "description": "List owned webhook subscriptions"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"webhookUrl\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalidate the previous secret and issue a replacement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/{{subscriptionId}}/rotate",
+            "description": "Invalidate the previous secret and issue a replacement"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"webhookUrl\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace an allowlisted destination and rotate the signing secret",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/{{subscriptionId}}",
+            "description": "Replace an allowlisted destination and rotate the signing secret",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination\": \"{{webhookUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"webhookUrl\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pause or resume delivery for this subscription",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/{{subscriptionId}}/state",
+            "description": "Pause or resume delivery for this subscription",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(!pm.environment.get(\"webhookUrl\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Reconciliation",
+      "item": [
+        {
+          "name": "Compare the wallet balance with its ledger and available funds",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}/reconciliation",
+            "description": "Compare the wallet balance with its ledger and available funds"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Reconciled\",()=>pm.expect(data.reconciled).to.be.true);",
+                  "pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Optional profile and beneficiaries",
+      "item": [
+        {
+          "name": "Read the user profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{ownerId}}",
+            "description": "Read the user profile"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save the display name and phone",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{ownerId}}",
+            "description": "Save the display name and phone",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Demo Buyer\",\n  \"phone\": \"1234567890\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List recent account notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/{{ownerId}}/notifications",
+            "description": "List recent account notifications"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save or rename another wallet using a nickname of 1–80 characters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/beneficiaries?walletId={{destinationWallet}}&nickname=Recipient",
+            "description": "Save or rename another wallet using a nickname of 1–80 characters"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List saved recipients",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/beneficiaries",
+            "description": "List saved recipients"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Optional disputes and cancellation",
+      "item": [
+        {
+          "name": "Cancel a payment before settlement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/cancel",
+            "description": "Cancel a payment before settlement"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open a dispute on settled funds with a reason of 1–500 characters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/dispute",
+            "description": "Open a dispute on settled funds with a reason of 1–500 characters",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Check amount\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"Capture disputeId\",()=>{pm.expect(data.id).to.be.a(\"string\").and.not.empty; pm.environment.set(\"disputeId\",data.id);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the payment dispute",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/dispute",
+            "description": "Read the payment dispute"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 Optional delivery recovery",
+      "item": [
+        {
+          "name": "List delivery history or filter to dead letters with failed=true",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/{{subscriptionId}}/deliveries?failed=false&page=0&size=20",
+            "description": "List delivery history or filter to dead letters with failed=true"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));",
+                  "if(data.length) pm.environment.set(\"deliveryId\",data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inspect attempts for a delivery",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/{{subscriptionId}}/deliveries/{{deliveryId}}/attempts?page=0&size=20",
+            "description": "Inspect attempts for a delivery"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Schedule another attempt cycle for a dead letter on an enabled subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/{{subscriptionId}}/deliveries/{{deliveryId}}/retry",
+            "description": "Schedule another attempt cycle for a dead letter on an enabled subscription"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(202));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove a subscription and its delivery history",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/{{subscriptionId}}",
+            "description": "Remove a subscription and its delivery history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(204));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 Administrator only",
+      "item": [
+        {
+          "name": "List the latest 100 accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/accounts",
+            "description": "List the latest 100 accounts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read account and transaction totals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/overview",
+            "description": "Read account and transaction totals"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Summarize payment volume by day or month",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/analytics?period=day",
+            "description": "Summarize payment volume by day or month"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inspect internal queue counts by status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/queue",
+            "description": "Inspect internal queue counts by status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List the latest 100 reversals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/refunds",
+            "description": "List the latest 100 reversals"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check wallet and ledger mismatches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/reconciliation",
+            "description": "Check wallet and ledger mismatches"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List open disputes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/disputes?page=0",
+            "description": "List open disputes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolve a dispute and optionally refund the remaining balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/disputes/{{disputeId}}/resolve",
+            "description": "Resolve a dispute and optionally refund the remaining balance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approve\": false,\n  \"decision\": \"Reviewed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 Session maintenance",
+      "item": [
+        {
+          "name": "List active refresh sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/sessions",
+            "description": "List active refresh sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);",
+                  "const data=pm.response.json();",
+                  "pm.test(\"List response\",()=>pm.expect(data).to.be.an(\"array\"));",
+                  "if(data.length) pm.environment.set(\"sessionId\",data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke one owned session",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/sessions/{{sessionId}}",
+            "description": "Revoke one owned session"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change the password using 12–72 new characters and invalidate refresh sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/password",
+            "description": "Change the password using 12–72 new characters and invalidate refresh sessions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke the supplied refresh token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "Revoke the supplied refresh token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

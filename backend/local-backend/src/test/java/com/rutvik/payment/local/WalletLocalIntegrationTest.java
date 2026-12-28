@@ -445,4 +445,21 @@ class WalletLocalIntegrationTest {
     call(auth,"/wallets/transfers",body,200);
     assertThat(call(auth,"/wallets/"+source,null,200).required("balance").decimalValue()).isEqualByComparingTo("15");
   }
+
+  @Test void swaggerDocumentsAsyncSubmissionAndSignedInRefund() throws Exception {
+    var response=mvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andReturn().getResponse();
+    JsonNode api=new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray());
+    var paths=api.required("paths");
+    var submit=paths.required("/api/v1/payments").required("post");
+    assertThat(submit.at("/responses/202/content/application~1json/example/status").asText()).isEqualTo("PENDING");
+    assertThat(submit.at("/responses/202/headers/X-Correlation-ID/schema/format").asText()).isEqualTo("uuid");
+    assertThat(submit.at("/requestBody/content/application~1json/example/amount").asDouble()).isPositive();
+    assertThat(submit.at("/responses/400/content/application~1json/schema/$ref").asText()).endsWith("LocalError");
+    var refund=paths.required("/api/v1/payments/{id}/refund").required("post");
+    assertThat(refund.at("/security/0").has("accessToken")).isTrue();
+    assertThat(refund.required("description").asText()).contains("Idempotency-Key");
+    assertThat(paths.required("/api/v1/auth/login").required("post").path("security").isEmpty()).isTrue();
+    assertThat(paths.required("/api/v1/admin/accounts").required("get").required("description").asText())
+        .contains("Administrator");
+  }
 }
