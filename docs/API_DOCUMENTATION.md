@@ -2,7 +2,7 @@
 
 See [the latest OpenAPI operation inventory](../TEST_REPORT.md) for the browser and HTTP regression results.
  
- Use http://localhost:8181/swagger-ui/index.html after startup. Register or log in with email and password. Send Authorization Bearer with the returned accessToken. Refresh rotates the opaque refreshToken. Admin URLs require ADMIN. Use Idempotency-Key for financial operations, checkout and stock reservations. Reuse the same key only with the same request. The older Postman collection targets the optional gateway. The inventory describes source routes. See the separate HTTP evidence below for exercised requests.
+ Use http://localhost:8181/swagger-ui/index.html after startup. Register or log in with email and password. Send Authorization Bearer with the returned accessToken. Refresh rotates the opaque refreshToken. Admin URLs require ADMIN. Use Idempotency-Key for financial operations, checkout and stock reservations. Reuse the same key only with the same request. See the [local API guide](API_GUIDE.md) and [Postman workflows](POSTMAN_GUIDE.md). The inventory describes source routes. See the separate HTTP evidence below for exercised requests.
  
  | Method | Local path | Handler |
 |---|---|---|

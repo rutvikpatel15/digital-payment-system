@@ -158,3 +158,12 @@ The first five-client pilot failed with a PostgreSQL lock cycle. The wallet lock
 Final regression passed 118 backend, 18 independent SDK and 17 frontend tests, 153 in total including all previous 152. The production frontend build passed with the existing bundle warning. Backend line coverage was 1036/1090 (95.05%), branches 476/535 (88.97%), methods 450/509 (88.41%) and classes 98/111 (88.29%). Local, wallet, webhook and SDK line coverage remained 96.89%, 98.04%, 97.44% and 95.14%. Benchmark runs were separate from regression coverage.
 
 See [commands](docs/PERFORMANCE.md), [measurements](docs/BENCHMARK_RESULTS.md), [tuning](docs/PERFORMANCE_TUNING.md), [database evidence](docs/DATABASE_OPTIMIZATION.md) and [limitations](docs/SCALABILITY.md). Phase 8 has not started.
+
+
+## Phase 8 — Developer onboarding
+
+Verified main at cd8be0a against origin/main before changes. Added the [quick start](QUICK_START.md), [developer index](docs/README.md), Windows menu, disposable demo, live API contract checks, Postman workflows and standalone Java and Spring examples.
+
+Windows isolated verification passed 119 backend, 20 SDK and 17 frontend tests (156 total, previously 153). Frontend production build passed. Separate Spring example checks passed 3/3. Aggregate JaCoCo lines 1103/1157 (95.33%), branches 537/600 (89.50%). Local backend 97.13%, wallet 98.04%, webhook 97.44%, SDK 95.14% line coverage.
+
+A clean copy without .env or node_modules ran start-demo.bat -Smoke -Examples in 120.1 seconds including shutdown, with installed tools and cached dependencies. This excludes cloning, prerequisite installation and removal of the temporary checkout. Cleanup verified.

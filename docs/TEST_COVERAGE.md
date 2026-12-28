@@ -73,17 +73,17 @@ Launch methods, local-only shutdown signaling, unstarted security configurations
 | SDK | PaymentClient$Builder | 0 | 1 | maxRetries |
 | SDK | PaymentClient | 6 | 25 | cancel, constructor, header, lambda$header$0, page, receipt, send, transactions, validateAmount |
 
-## Report locations
+## Phase 6 report locations relative to the repository
 
 Each directory contains index.html and jacoco.xml. The XML provides the root and package counters.
 
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\api-gateway\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\coverage-report\target\site\jacoco-aggregate
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\local-backend\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\services\auth-service\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\services\ledger-service\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\services\notification-service\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\services\payment-service\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\services\user-service\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\backend\services\wallet-service\target\site\jacoco
-* D:\Rutvik\Java_Projects\digital-payment-system\payment-sdk-java\target\site\jacoco
+* backend\api-gateway\target\site\jacoco
+* backend\coverage-report\target\site\jacoco-aggregate
+* backend\local-backend\target\site\jacoco
+* backend\services\auth-service\target\site\jacoco
+* backend\services\ledger-service\target\site\jacoco
+* backend\services\notification-service\target\site\jacoco
+* backend\services\payment-service\target\site\jacoco
+* backend\services\user-service\target\site\jacoco
+* backend\services\wallet-service\target\site\jacoco
+* payment-sdk-java\target\site\jacoco

@@ -4,7 +4,7 @@ A simulated INR wallet that records both sides of a transfer and lets customers 
 
 ![Java 21](https://img.shields.io/badge/Java-21-19465e) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-377544) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.4-336791) ![React](https://img.shields.io/badge/React-TypeScript-24638b)
 
-[Quick start](#quick-start) | [API](docs/API_DOCUMENTATION.md) | [Design](docs/HLD.md) | [Tests](TEST_REPORT.md) | [Benchmarks](PERFORMANCE_REPORT.md)
+[Quick start](QUICK_START.md) | [Developer docs](docs/README.md) | [API](docs/API_DOCUMENTATION.md) | [Design](docs/HLD.md) | [Tests](TEST_REPORT.md) | [Benchmarks](PERFORMANCE_REPORT.md)
 
 ## Business problem
 

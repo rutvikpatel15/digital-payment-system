@@ -65,3 +65,10 @@ The initial five-client pilot exposed a database deadlock during payment accepta
 Two fresh 1,000-payment fixtures compared internal polling at 1,500 and 200 ms after the lock correction. The faster schedule reduced completion latency but increased CPU and acceptance latency at ten clients. The four-connection pool reached eight sampled waiters. No global pool, index, migration, startup or scheduler default changes were warranted. See [results](docs/BENCHMARK_RESULTS.md) and [tuning](docs/PERFORMANCE_TUNING.md).
 
 The test-only Maven profile compiles SDK sources for a loopback client against the embedded server. It makes no changes to the SDK artifact. Only 1, 5 and 10 clients were exercised. Larger datasets and high concurrency remain opt-in and unverified. See [scope](docs/SCALABILITY.md).
+
+
+## Phase 8 — Onboarding verification
+
+The gateway collection and machine-specific report paths made the local backend difficult to reproduce. Local startup also needed explicit occupied-port handling and configuration checks. The Windows launcher now preserves existing configuration and refuses conflicting listeners. The disposable workflow uses temporary loopback ports, generated credentials and isolated PostgreSQL 18. The simulated journey verified settlement, refunds, history, receipt and reconciliation. Manual demo stop and automatic cleanup passed.
+
+Validated 53 Postman request definitions against the 47 live local operations and checked script syntax. Verified the SDK lifecycle and Spring consumer separately. Regression and coverage figures appear in [progress](PROGRESS.md). Persistent database provisioning was deliberately excluded. Postman runtime, browser interaction, curl and Linux/macOS setup remain unverified.
