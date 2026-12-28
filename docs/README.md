@@ -25,3 +25,15 @@ Project history is recorded in [PROGRESS.md](../PROGRESS.md) and [PROJECT_AUDIT.
 - [Class design](LLD.md) · [Database design](DATABASE_DESIGN.md) · [Queue recovery](QUEUE_ARCHITECTURE.md) · [Concurrency](CONCURRENCY.md) · [Patterns](DESIGN_PATTERNS.md)
 - [IDE configuration](IDE_SETUP.md) · [pgAdmin](PGADMIN_SETUP.md) · [API inventory](API_DOCUMENTATION.md)
 - [Current verification snapshot](../README.md#testing) · Historical [test](../TEST_REPORT.md) and [performance](../PERFORMANCE_REPORT.md) reports
+
+
+## System design
+
+| Starting question | Read |
+|---|---|
+| Where are the boundaries and diagrams? | [High-level design](HIGH_LEVEL_DESIGN.md) and [diagram directory](HIGH_LEVEL_DESIGN.md#diagram-directory) |
+| Which classes own the rules? | [Low-level design](LOW_LEVEL_DESIGN.md) and [transaction races](CONCURRENCY.md) |
+| What does PostgreSQL enforce? | [Database inventory](DATABASE_DESIGN.md) |
+| Which guarantees cross processes? | [Distributed systems](DISTRIBUTED_SYSTEMS.md) and [reliability](SCALABILITY.md) |
+| How much traffic should we model? | [Hypothetical sizing](CAPACITY_ESTIMATION.md) |
+| Why these choices? | [Decision records](adr/README.md) and [interview walkthroughs](SYSTEM_DESIGN_INTERVIEW.md) |

@@ -75,7 +75,9 @@ flowchart LR
 
 One JVM hosts the local API and workers. PostgreSQL keeps the queue durable alongside the financial records. Outbound webhook delivery is disabled in the disposable UI demo.
 
-[Ten detailed diagrams](docs/PAYMENT_FLOWS.md) · [High-level design](docs/HLD.md) · [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md)
+[Ten detailed diagrams](docs/PAYMENT_FLOWS.md) · [High-level design](docs/HIGH_LEVEL_DESIGN.md) · [Low-level design](docs/LOW_LEVEL_DESIGN.md) · [Database](docs/DATABASE_DESIGN.md) · [Decision records](docs/adr/README.md)
+
+[Distributed guarantees](docs/DISTRIBUTED_SYSTEMS.md) · [Capacity model](docs/CAPACITY_ESTIMATION.md) · [Interview guide](docs/SYSTEM_DESIGN_INTERVIEW.md)
 
 ### Engineering decisions
 
@@ -192,7 +194,7 @@ npm.cmd --prefix frontend run test
 npm.cmd --prefix frontend run build
 ~~~
 
-**Local snapshot at `9172394` · 156 tests passed** — 119 backend, 20 SDK and 17 React. The frontend production build passed. The categories below overlap and illustrate the suite.
+**Local repeat at `cda68f2` · 156 tests passed** — 119 backend, 20 SDK and 17 React. The frontend production build passed. The categories below overlap and illustrate the suite.
 
 | Selected checks | Passing tests included above |
 |---|---:|
@@ -217,6 +219,8 @@ npm.cmd --prefix frontend run build
 | Ledger | 14/19 | 73.68% | 4/4 |
 | Notification | 9/14 | 64.29% | 6/6 |
 | SDK, separate | 176/185 | 95.14% | 94/130 |
+
+The first Phase 10 run covered 538/600 branches (89.67%). The table uses the repeat run. Line coverage held steady. See [why branch counts vary](docs/CONCURRENCY.md#reproducing-the-branch-count-variation).
 
 Open `backend/coverage-report/target/site/jacoco-aggregate/index.html` and `payment-sdk-java/target/site/jacoco/index.html` after verification. [Testing workflow](docs/TESTING.md) · [Strategy](docs/TEST_STRATEGY.md)
 
@@ -244,7 +248,7 @@ Read [the contributor guide](CONTRIBUTING.md) and [developer workflow](docs/DEVE
 | Stage | Scope |
 |---|---|
 | Complete | Simulated checkout, ledger, SDK, signed callbacks, isolated verification, local benchmarks and Windows onboarding |
-| In review | Repository presentation, architecture walkthroughs and screen gallery |
+| In review | System design walkthroughs, capacity estimates and decision records |
 | Planned | Contribution infrastructure and broader distributed integration verification |
 | Possible extensions | Cross-browser automation, multi-JVM recovery and sustained lock-contention measurements |
 

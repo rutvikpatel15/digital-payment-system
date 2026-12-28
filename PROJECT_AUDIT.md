@@ -81,3 +81,10 @@ The previous README directed Postman users to the gateway. The current collectio
 The fresh local backend covered 405/458 branches. Aggregate coverage reached 533/600 branches versus 537/600 in Phase 8 with identical aggregate line counts. The cause of the branch variation is unconfirmed. All regression tests passed. No coverage settings changed.
 
 The first demo health check timed out during parallel verification. A separate retry succeeded, including a browser payment and cleanup. The current screenshots cover customer flows. Historical receipt and administration images are labeled separately. GitHub-hosted rendering, live CI status, distributed end-to-end behavior and production throughput remain unverified.
+
+
+## Phase 10 — System design and branch evidence
+
+Reviewed five local and seven service Flyway migrations. The current local inventory has 24 application tables excluding Flyway history. Service migration histories remain separate. The design distinguishes atomic local posting, optional distributed modules and hypothetical operational capacity. No infrastructure was provisioned for the capacity model.
+
+Both isolated runs passed. The four changing distributed wallet branch outcomes are tied to UUID ordering. A separate local refund eligibility branch also varied. The earlier 89.50% aggregate cannot be reconstructed conclusively from totals alone. See [concurrency evidence](docs/CONCURRENCY.md#reproducing-the-branch-count-variation). Line coverage remained 95.33% aggregate, 97.13% local, 98.04% wallet, 97.44% webhook and 95.14% SDK.

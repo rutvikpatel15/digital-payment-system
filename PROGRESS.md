@@ -176,3 +176,10 @@ Verified the four Phase 8 commits on origin/main at 9172394. Updated the [projec
 Fresh isolated Maven verification passed 119 backend and 20 SDK tests. Vitest passed 17 tests and the production build succeeded. Total 156. JaCoCo backend lines 1103/1157 (95.33%), branches 533/600 (88.83%). SDK lines 176/185 (95.14%). The README Java example compiled on Java 21. The local Maven SDK installation used -DskipTests after isolated verification.
 
 Rendered eleven diagrams with Mermaid 11.12.0 in Edge. Captured five 1440 × 900 images of the disposable customer demo. Reused Phase 7 measurements with mean completion times from saved CSV samples.
+
+
+## Phase 10 — System design
+
+Verified main and origin/main at cda68f2 before editing. Added [system design guides](docs/README.md#system-design), a migration-derived inventory, concurrency and recovery flows, a hypothetical capacity model, 12 decision records and interview walkthroughs. No runtime or test changes.
+
+Two isolated Java runs each passed 119 backend and 20 SDK tests. The 17 frontend tests and production build passed. Total 156 distinct regression tests. Aggregate lines stayed at 1103/1157 (95.33%). Aggregate branches were 538/600 then 533/600. See [line-level analysis](docs/CONCURRENCY.md#reproducing-the-branch-count-variation).
