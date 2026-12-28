@@ -167,3 +167,12 @@ Verified main at cd8be0a against origin/main before changes. Added the [quick st
 Windows isolated verification passed 119 backend, 20 SDK and 17 frontend tests (156 total, previously 153). Frontend production build passed. Separate Spring example checks passed 3/3. Aggregate JaCoCo lines 1103/1157 (95.33%), branches 537/600 (89.50%). Local backend 97.13%, wallet 98.04%, webhook 97.44%, SDK 95.14% line coverage.
 
 A clean copy without .env or node_modules ran start-demo.bat -Smoke -Examples in 120.1 seconds including shutdown, with installed tools and cached dependencies. This excludes cloning, prerequisite installation and removal of the temporary checkout. Cleanup verified.
+
+
+## Phase 9 — Repository presentation
+
+Verified the four Phase 8 commits on origin/main at 9172394. Updated the [project overview](README.md), [architecture walkthrough](docs/PAYMENT_FLOWS.md) and [screen gallery](docs/GALLERY.md). No runtime or build configuration changes.
+
+Fresh isolated Maven verification passed 119 backend and 20 SDK tests. Vitest passed 17 tests and the production build succeeded. Total 156. JaCoCo backend lines 1103/1157 (95.33%), branches 533/600 (88.83%). SDK lines 176/185 (95.14%). The README Java example compiled on Java 21. The local Maven SDK installation used -DskipTests after isolated verification.
+
+Rendered eleven diagrams with Mermaid 11.12.0 in Edge. Captured five 1440 × 900 images of the disposable customer demo. Reused Phase 7 measurements with mean completion times from saved CSV samples.

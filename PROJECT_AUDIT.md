@@ -72,3 +72,12 @@ The test-only Maven profile compiles SDK sources for a loopback client against t
 The gateway collection and machine-specific report paths made the local backend difficult to reproduce. Local startup also needed explicit occupied-port handling and configuration checks. The Windows launcher now preserves existing configuration and refuses conflicting listeners. The disposable workflow uses temporary loopback ports, generated credentials and isolated PostgreSQL 18. The simulated journey verified settlement, refunds, history, receipt and reconciliation. Manual demo stop and automatic cleanup passed.
 
 Validated 53 Postman request definitions against the 47 live local operations and checked script syntax. Verified the SDK lifecycle and Spring consumer separately. Regression and coverage figures appear in [progress](PROGRESS.md). Persistent database provisioning was deliberately excluded. Postman runtime, browser interaction, curl and Linux/macOS setup remain unverified.
+
+
+## Phase 9 — Presentation evidence and scope
+
+The previous README directed Postman users to the gateway. The current collection targets the local API. The new overview separates the single-JVM path from optional service modules, labels coverage as a local snapshot and distinguishes API acceptance from payment completion.
+
+The fresh local backend covered 405/458 branches. Aggregate coverage reached 533/600 branches versus 537/600 in Phase 8 with identical aggregate line counts. The cause of the branch variation is unconfirmed. All regression tests passed. No coverage settings changed.
+
+The first demo health check timed out during parallel verification. A separate retry succeeded, including a browser payment and cleanup. The current screenshots cover customer flows. Historical receipt and administration images are labeled separately. GitHub-hosted rendering, live CI status, distributed end-to-end behavior and production throughput remain unverified.
