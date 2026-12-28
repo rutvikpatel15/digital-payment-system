@@ -1,153 +1,257 @@
 # Digital Payment System
 
-A simulated INR wallet that records both sides of a transfer and lets customers follow settlement from acceptance to refund.
+**Trace a payment from a Java client to two ledger entries and a signed webhook.** This open-source platform uses simulated INR balances so you can test retries, concurrent transfers and refunds without moving real money.
 
-![Java 21](https://img.shields.io/badge/Java-21-19465e) ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-377544) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.4-336791) ![React](https://img.shields.io/badge/React-TypeScript-24638b)
+![Java 21](https://img.shields.io/badge/Java-21-31506e)
+![Spring Boot 3.5.16](https://img.shields.io/badge/Spring_Boot-3.5.16-39752c)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-336791)
+![React 19](https://img.shields.io/badge/React-19-087ea4)
+![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178c6)
+![Maven 3.9](https://img.shields.io/badge/Maven-3.9-96264a)
+[![MIT license](https://img.shields.io/badge/License-MIT-555)](LICENSE)
+[![Local JaCoCo line coverage snapshot 95.33 percent](https://img.shields.io/badge/local_JaCoCo_snapshot-95.33%25-387641)](#testing)
 
-[Quick start](QUICK_START.md) | [Developer docs](docs/README.md) | [API](docs/API_DOCUMENTATION.md) | [Design](docs/HLD.md) | [Tests](TEST_REPORT.md) | [Benchmarks](PERFORMANCE_REPORT.md)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Features](#features) · [Java SDK](#java-sdk) · [API documentation](#api-documentation) · [Testing](#testing) · [Performance](#performance) · [Contributing](#contributing) · [Roadmap](#roadmap)
 
-## Business problem
+A checkout can time out after the server has accepted it. Should the client submit again? This project makes that question observable. Replay an order with its original key, look up the same payment ID, then reconcile the resulting wallet balances. Use the standalone SDK in your own Java application or study the transaction boundaries in the Spring backend.
 
-A retry after a lost response must not debit the sender twice. Concurrent payments must respect the available balance and daily limit.
+[![Synthetic customer wallet with balance, deposit and payment controls](docs/images/wallet.png)](docs/GALLERY.md)
 
-WalletService creates a PENDING payment and a payment.request event in one transaction. The worker locks the payment and both wallets in Java UUID order. MoneyPolicy checks scale, available funds and the daily total. Each transfer inserts opposite ledger amounts. A full refund uses a new reverse transfer and requires available recipient funds.
-
-- Deposit demo funds, save recipients and confirm a transfer. Track pending, completed and failed payments.
-- Filter statements, export CSV, download a PDF receipt and request full or partial refunds.
-- Review disputes, reconcile balances and inspect queue activity from the admin dashboard.
-
-![Digital Payment System in WebKit](docs/screenshots/dashboard.png)
-
-[Wallet](docs/screenshots/wallet.png) | [Send payment](docs/screenshots/send-payment.png) | [Transaction history](docs/screenshots/transaction-history.png) | [Payment receipt](docs/screenshots/payment-receipt.png) | [Admin dashboard](docs/screenshots/admin-dashboard.png) | [Mobile view](docs/screenshots/mobile-view.png) | [Tablet](docs/screenshots/tablet.png) | [Login](docs/screenshots/login.png)
-
-## Architecture
-
-The Windows launcher runs one Spring Boot application from `backend/local-backend`. The Maven reactor also builds separate service modules. Those modules and the optional deployment examples are outside the local request path.
-
-| Layer | Implementation |
-|---|---|
-| UI | React, TypeScript, Vite, Axios, TanStack Query, Recharts |
-| API | Java 21, Spring MVC, Spring Security, JWT, Bean Validation |
-| Storage | PostgreSQL, Flyway, Spring JDBC, HikariCP |
-| Background work | Transactional outbox, scheduled workers, retries and reconciliation |
-| Quality | Maven Wrapper, JUnit, Mockito, MockMvc, JaCoCo, Vitest, TypeScript checks (tsc --noEmit) |
-
-~~~mermaid
- flowchart LR
-  Browser[React and Vite] -->|Bearer JWT| MVC[Spring MVC]
-  MVC -->|JDBC| DB[(PostgreSQL 18)]
-  MVC --> Cache[Caffeine profile cache]
-  DB -->|Outbox claim| Worker[LocalEvents]
-  Worker -->|Transactional effects| DB
- ~~~
-
-An authenticated request passes through Spring Security and the main business path follows **WalletController -> WalletService -> PaymentRepository**. Caffeine caches profiles. Transactional data stays in PostgreSQL.
-
-<details>
-<summary>Core entities and transaction sequence</summary>
-
-~~~mermaid
-erDiagram
- accounts ||--o| wallets : owns
- wallets ||--o{ transfers : sends
- payments ||--o{ refunds : reverses
- wallets ||--o{ deposits : receives
-~~~
-
-~~~mermaid
- sequenceDiagram
-  participant UI
-  participant API as WalletController
-  participant DB as PostgreSQL
-  participant W as LocalEvents
-  UI->>API: Authenticated request with idempotency key
-  API->>DB: Lock key and persist request with event
-  DB-->>API: Commit
-  API-->>UI: 202 and status URL
-  W->>DB: Claim event and verify token
-  W->>DB: Post ledger entries and settle or decline
-  W->>DB: Mark success and commit
-  UI->>API: Read status
-  UI->>API: Full refund
-  API->>DB: Lock original and write reversal
- ~~~
-
-</details>
-
-### PostgreSQL queue
-
-~~~mermaid
-stateDiagram-v2
-    [*] --> PENDING
-    PENDING --> PROCESSING: claim
-    PROCESSING --> PROCESSING: reclaim expired lease
-    PROCESSING --> RETRY: failure before sixth attempt
-    RETRY --> PROCESSING: available_at reached
-    PROCESSING --> DEAD_LETTER: sixth failure
-    PROCESSING --> SUCCESS: transaction commits
-~~~
-
-Workers claim rows with `FOR UPDATE SKIP LOCKED`. A lease and claim token prevent a stale worker from completing reclaimed work. Backoff limits retries. Delivery may repeat, so handlers check business state before applying effects.
-
-[HLD](docs/HLD.md) | [LLD and classes](docs/LLD.md) | [Database](docs/DATABASE_DESIGN.md) | [Queue recovery](docs/QUEUE_ARCHITECTURE.md) | [Concurrency](docs/CONCURRENCY.md) | [Patterns](docs/DESIGN_PATTERNS.md)
+[Screen gallery](docs/GALLERY.md) · [Developer documentation](docs/README.md) · [CI workflow](.github/workflows/ci.yml) · [Security](SECURITY.md)
 
 ## Quick start
 
-Use JDK 21, Maven 3.9.x, Node.js 24 with npm, Windows PowerShell 5.1 and PostgreSQL 18 at `localhost:5435`. From the repository root in CMD, run setup once and start the application.
+On Windows, install Git, JDK 21, Maven 3.9.x, PostgreSQL 18 including server tools, Node.js 24 and npm. Set `JAVA_HOME` to the JDK. Use Windows PowerShell 5.1. The disposable demo needs no personal `.env`, existing database, Docker, Kafka or Redis.
 
-~~~bat
-setup-local.bat
-start-local.bat
+~~~powershell
+git clone https://github.com/rutvikpatel15/digital-payment-system.git
+cd digital-payment-system
+.\check-prerequisites.bat
+.\start-demo.bat
 ~~~
 
-1. Enter existing database credentials only at the local prompt. Setup uses `digital_payment_db` with `payment_app` and `digital_payment_test_db` with `payment_test`.
-2. Keep the generated `.env` private. See [.env.example](.env.example) for database variables and JWT configuration. With demo seeding enabled, use `customer1@payment.local` or `admin@payment.local` with the corresponding local demo password.
-3. Open the [frontend](http://localhost:5181), [health check](http://localhost:8181/actuator/health) or [Swagger UI](http://localhost:8181/swagger-ui/index.html). Run `stop-local.bat` when finished.
+Open the **printed frontend URL** and sign in with the temporary customer shown in the console. The demo runs Flyway, starts the backend and frontend on available loopback ports and seeds a refunded payment. Send INR 10 to the printed recipient wallet and inspect its status before requesting a refund. Run `.\stop-demo.bat` in a second console to shut down and remove the temporary database.
 
-Open `backend/pom.xml` in IntelliJ IDEA and `frontend/` in VS Code. The backend uses the local profile. The frontend uses Vite on port 5181. SQL utilities live in `database/`, verification tools in `scripts/` and design notes in `docs/`.
+For a persistent Windows workspace, follow [installation](docs/INSTALLATION.md) and [configuration](docs/CONFIGURATION.md). Use a dedicated PostgreSQL instance on port 5435. Setup creates and migrates databases. Leave an absent `.env` for setup to generate securely. Keep existing credentials private.
 
-[Local setup](LOCAL_SETUP.md) | [pgAdmin](docs/PGADMIN_SETUP.md) | [IDE setup](docs/IDE_SETUP.md) | [Troubleshooting](docs/TROUBLESHOOTING.md)
-
-## API example
-
-Send `POST /api/v1/payments` to `http://localhost:8181` with a bearer token, JSON content type and a fresh `Idempotency-Key`. Reuse the key only when retrying the same request.
-
-~~~json
-{"sourceWallet":"<wallet UUID>","destinationWallet":"<recipient UUID>","amount":"10.00"}
+~~~powershell
+.\install-dependencies.bat
+.\setup-local.bat
+.\start-local.bat
+.\status-local.bat
+# When finished
+.\stop-local.bat
 ~~~
 
-HTTP 202 confirms persistence. Poll the returned payment URL until settlement reaches a terminal state. Use [OpenAPI](http://localhost:8181/v3/api-docs) for the local contract. The [Postman collection](postman/collection.json) targets the optional gateway.
+Persistent defaults only · [React](http://localhost:5181) · [Backend](http://localhost:8181) · [Swagger UI](http://localhost:8181/swagger-ui/index.html) · [OpenAPI](http://localhost:8181/v3/api-docs) · [Health](http://localhost:8181/actuator/health)
 
-## Verification
+Use `developer-menu.bat` for individual tasks. See [quick start](QUICK_START.md), [demo guide](docs/DEMO_GUIDE.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [unverified Linux and macOS instructions](docs/INSTALLATION.md).
 
-Run `test-local.bat` for local tests or `run-complete-verification.bat` for startup checks and regression tests. For module-level work, load the test environment first, then run these commands from the root.
+## Features
 
-~~~bat
-cd backend
-mvnw.cmd clean verify
-cd ..\frontend
-npm ci
-npm run lint
-npm run test
-npm run build
-~~~
-
-| Local evidence | Result |
+| Area | Local application |
 |---|---|
-| Full Maven reactor | Passed, including optional service compilation |
-| Tests | 39 Java and 12 frontend passed, 0 failed, 1 optional container test skipped |
-| JaCoCo for local-backend | 95.28% lines and 81.82% branches |
-| HTTP coverage | 34 of 38 OpenAPI operations returned success over HTTP. MockMvc exercised the remaining 4 |
-| Local transaction benchmark | 141.82 completed operations/s over 500 operations with up to 100 callers |
+| Authentication | Registration, login, JWT access, rotating refresh tokens, session revocation, password changes, roles and ownership checks |
+| Wallet | Simulated deposits, transfers, saved beneficiaries, statement filters, CSV export and reconciliation |
+| Payments | Asynchronous checkout, idempotent submission, cancellation while pending, partial and remaining refunds, disputes and PDF receipts |
+| Accounting | Double-entry transfers, ordered locks, balance and daily spend checks, transaction rollback and invariant tests |
+| Events | PostgreSQL outbox, worker leases, retries, signed webhooks, exponential backoff and dead-letter recovery |
+| Development | Standalone Java client, Spring consumer, Swagger, Postman, architecture tests and isolated benchmarks |
 
-The benchmark exercises application code and PostgreSQL in process. It includes follow-up work and cannot predict production HTTP capacity.
+## Architecture
 
-## Security and limitations
+~~~mermaid
+flowchart LR
+  UI[React dashboard] --> API[Spring Boot local backend]
+  SDK[Java SDK] --> API
+  API --> DB[(PostgreSQL 18)]
+  Jobs[LocalEvents] --> DB
+  Jobs --> W[WalletService]
+  API --> W
+  W --> DB
+  Hooks[WebhookWorker] --> DB
+  Hooks -->|signed POST when enabled| Receiver[Receiver]
+~~~
 
-The local backend enforces authentication, roles and resource ownership. Optional service modules allow unauthenticated direct requests. Keep those ports private and do not deploy the sample stack on a public network. Refresh tokens rotate. Use synthetic data only. See [security notes](SECURITY.md).
+One JVM hosts the local API and workers. PostgreSQL keeps the queue durable alongside the financial records. Outbound webhook delivery is disabled in the disposable UI demo.
 
-A shared database simplifies atomic updates but limits throughput under lock contention. Profile caching is process-local. Before scaling out, measure connection wait time and test recovery across multiple JVMs. Future work includes automated cross-browser runs and longer contention tests.
+[Ten detailed diagrams](docs/PAYMENT_FLOWS.md) · [High-level design](docs/HLD.md) · [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md)
 
-## Author
+### Engineering decisions
 
-**Rutvik Dhami** | Senior Software Engineer | [GitHub](https://github.com/rutvikpatel15) | [LinkedIn](https://www.linkedin.com/in/rutvik-dhami-140359220/)
+- **Replay safely.** [PaymentProcessing](backend/local-backend/src/main/java/com/rutvik/payment/local/PaymentProcessing.java) associates the key with the movement. Keep a stable key across ambiguous retries. A different amount or destination is a different intent.
+- **Balance each transfer.** [WalletService](backend/local-backend/src/main/java/com/rutvik/payment/local/WalletService.java) and [PaymentRepository](backend/local-backend/src/main/java/com/rutvik/payment/local/PaymentRepository.java) post opposite amounts and update balances atomically. An exception rolls the posting back. A refund creates a reverse transfer, preserving the original history.
+- **Serialize competing writers.** Lock wallets in Java UUID order. The five-client benchmark exposed a deadlock when foreign-key checks held key-share locks. Switching balance writers to `FOR NO KEY UPDATE` preserves writer exclusion while allowing those checks. [Lock analysis](docs/DATABASE_OPTIMIZATION.md)
+- **Separate acceptance from settlement.** Submission commits the pending row and `payment.request` together. [LocalEvents](backend/local-backend/src/main/java/com/rutvik/payment/local/LocalEvents.java) claims durable work with a token and expiring lease. A later worker can reclaim abandoned work.
+- **Expect duplicate callbacks.** [WebhookWorker](backend/local-backend/src/main/java/com/rutvik/payment/local/webhook/WebhookWorker.java) records attempts. [Retry policy](backend/local-backend/src/main/java/com/rutvik/payment/local/webhook/WebhookRetryPolicy.java) uses exponential delay, jitter and retry hints. Verify the signature over the original bytes and deduplicate by event ID.
+- **Trace individual requests.** [CorrelationFilter](backend/local-backend/src/main/java/com/rutvik/payment/local/CorrelationFilter.java) supplies a correlation ID for matching API responses to logs. Keep this separate from the business idempotency key.
+
+### Technology and repository map
+
+| Location | Responsibility and dependencies |
+|---|---|
+| [backend](backend) | Java 21, Spring Boot 3.5.16, Spring Security, JDBC, Flyway, PostgreSQL 18, Actuator and springdoc 2.8.16 |
+| [frontend](frontend) | React 19.3.1, TypeScript 5.9.3, Vite 6.4.6 and Vitest 3.2.7 from the lockfile |
+| [payment-sdk-java](payment-sdk-java) · [examples](examples) | Java HTTP client and Jackson, with an optional Spring consumer |
+| [database](database) · [migrations](backend/local-backend/src/main/resources/db/migration) | Provisioning assets and authoritative local Flyway history |
+| [scripts](scripts) · [performance-tests](performance-tests) | PowerShell automation, isolated verification and load tooling. See [benchmark runner](docs/PERFORMANCE.md) |
+| [docs](docs/README.md) · [postman](postman) | Guides, designs, request collection and environment |
+| [.github](.github) · [Jenkinsfile](Jenkinsfile) | CI definitions for Maven and frontend checks |
+| [monitoring](monitoring) · [docker](docker) · [kubernetes](kubernetes) | Optional observability and deployment examples |
+
+The separate [gateway](backend/api-gateway) and [service modules](backend/services) explore distributed deployment with Spring Cloud 2025.0.3 and optional Kafka and Redis infrastructure. Some direct service routes allow unauthenticated access. Keep these modules private. The local API is the reference for the examples below.
+
+## Java SDK
+
+Install the [standalone client](payment-sdk-java) in your local Maven cache. The snapshot has no public Maven Central release.
+
+~~~powershell
+mvn.cmd -f payment-sdk-java/pom.xml install -DskipTests
+~~~
+
+~~~xml
+<dependency>
+  <groupId>com.rutvik.payment</groupId>
+  <artifactId>payment-sdk-java</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+</dependency>
+~~~
+
+Use the backend origin without `/api/v1`. Supply synthetic credentials, funded wallets and distinct stable keys for the order and refund. The second submit below deliberately tests replay. The balance is informational. Only the database transaction can authorize spending.
+
+<details>
+<summary>Java 21 example — login, balance, replay, status, partial refund and signature verification</summary>
+
+~~~java
+import com.rutvik.payment.sdk.*;
+import static com.rutvik.payment.sdk.PaymentClient.*;
+import java.math.BigDecimal;
+import java.util.UUID;
+
+final class Checkout {
+    static UUID pay(String origin, Credentials credentials, UUID from, UUID to,
+                    String orderKey, String refundKey) throws Exception {
+        try (var auth = PaymentClient.builder().baseUrl(origin).build()) {
+            var token = auth.login(credentials).accessToken();
+            try (var client = PaymentClient.builder().baseUrl(origin).accessToken(token).build()) {
+                BigDecimal balance = client.wallet(from).balance();
+                var order = new Movement(from, to, BigDecimal.TEN);
+                UUID id = client.createPayment(order, orderKey).id();
+                if (!client.createPayment(order, orderKey).id().equals(id))
+                    throw new IllegalStateException("Different ID on replay");
+                if ("COMPLETED".equals(client.payment(id).status()))
+                    client.refund(id, new BigDecimal("2.50"), refundKey);
+                return id;
+            }
+        } catch (PaymentException.Api rejected) {
+            throw new IllegalStateException("Check the API response before retrying", rejected);
+        }
+    }
+
+    static UUID verifiedId(String secret, byte[] body, String timestamp, String signature) {
+        return new WebhookVerifier(secret).verify(body, timestamp, signature).id();
+    }
+}
+~~~
+
+</details>
+
+This short example checks status once. If still pending, keep the ID and poll with a deadline before refunding. The [runnable checkout](payment-sdk-java/src/test/java/com/rutvik/payment/sdk/CheckoutExample.java) demonstrates bounded polling, partial and remaining refunds and transport errors. On a timeout, reconcile with the original key before issuing another operation.
+
+[SDK setup](docs/SDK_GUIDE.md) · [Spring Boot integration](docs/SPRING_BOOT_INTEGRATION.md) · [Webhook receiver security](docs/WEBHOOK_SECURITY.md)
+
+## API documentation
+
+Local routes are relative to `/api/v1`. Send the access JWT as `Authorization: Bearer …` on protected requests. Use `Idempotency-Key` on financial writes below and record `X-Correlation-ID` from responses.
+
+| Method | Route | Access | Success |
+|---|---|---|---|
+| POST | `/auth/register`, `/auth/login` | Public | 200 · token pair |
+| POST | `/auth/refresh` | Refresh token | 200 · rotated session |
+| GET | `/wallets/{id}` | Owner | 200 · balance |
+| POST | `/wallets/{id}/deposits?amount=100` | Owner | 200 · simulated deposit |
+| POST | `/wallets/transfers` | Sender | 200 · direct transfer |
+| POST | `/payments` | Sender | 202 · accepted for processing |
+| GET | `/payments/{id}` | Authorized account | 200 · current state |
+| POST | `/payments/{id}/refund?amount=2.50` | Authorized account | 200 · partial refund, omit amount for remainder |
+| GET | `/payments/{id}/document` | Authorized account | 200 · PDF receipt |
+| GET | `/transactions?walletId={id}&page=0` | Owner | 200 · statement page |
+| GET | `/webhooks` | Owner | 200 · subscriptions |
+
+Missing or invalid authentication can return 401. A customer requesting an admin resource gets 403. Check the [API guide](docs/API_GUIDE.md) for request bodies and validation.
+
+[Swagger](http://localhost:8181/swagger-ui/index.html) · [OpenAPI](http://localhost:8181/v3/api-docs) · [Postman](postman/collection.json) · [Environment](postman/local.postman_environment.json) · [API examples](docs/API_EXAMPLES.md) · [Webhooks](docs/WEBHOOKS.md)
+
+## Testing
+
+Run from the repository root on Windows. The isolated workflow provisions temporary PostgreSQL 18 data, applies migrations and shuts down its cluster.
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-isolated.ps1
+npm.cmd --prefix frontend run test
+npm.cmd --prefix frontend run build
+~~~
+
+**Local snapshot at `9172394` · 156 tests passed** — 119 backend, 20 SDK and 17 React. The frontend production build passed. The categories below overlap and illustrate the suite.
+
+| Selected checks | Passing tests included above |
+|---|---:|
+| Unit · MoneyPolicyTest and PaymentPolicyTest | 7 |
+| Integration · PostingIntegrationTest and WalletLocalIntegrationTest | 33 |
+| Concurrency · distributed ConcurrentTransferIntegrationTest alone | 2 |
+| Architecture · backend and SDK | 6 + 1 |
+| Webhooks · WebhookIntegrationTest alone | 13 |
+| SDK · live HTTP subset | 6 |
+| React · three Vitest files | 17 |
+
+| JaCoCo scope | Lines | Line coverage | Branches |
+|---|---:|---:|---:|
+| **Backend aggregate** | **1,103/1,157** | **95.33%** | **533/600 (88.83%)** |
+| Local backend | 846/871 | 97.13% | 405/458 |
+| ↳ Webhook package within local backend | 228/234 | 97.44% | included above |
+| Gateway | 17/18 | 94.44% | 2/2 |
+| Authentication | 53/59 | 89.83% | 22/22 |
+| User | 13/18 | 72.22% | 2/2 |
+| Wallet | 100/102 | 98.04% | 61/74 |
+| Payment | 51/56 | 91.07% | 31/32 |
+| Ledger | 14/19 | 73.68% | 4/4 |
+| Notification | 9/14 | 64.29% | 6/6 |
+| SDK, separate | 176/185 | 95.14% | 94/130 |
+
+Open `backend/coverage-report/target/site/jacoco-aggregate/index.html` and `payment-sdk-java/target/site/jacoco/index.html` after verification. [Testing workflow](docs/TESTING.md) · [Strategy](docs/TEST_STRATEGY.md)
+
+## Performance
+
+How long does a caller wait after acceptance? The [Phase 7 benchmark](docs/BENCHMARK_RESULTS.md) ran 1, 5 and 10 clients on Windows 11, an Intel i5-1135G7 with eight logical processors, 31.65 GiB RAM, Java 21.0.11 and PostgreSQL 18.4. Each configuration seeded 1,000 historical payments on two wallets. The table shows **ten clients**, two rounds of ten journeys each. Latencies are milliseconds.
+
+| Worker poll | Round | SDK calls/s | Journeys/s | Completion mean | P50 | P95 | P99 | Jobs/s | CPU cores |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,500 | 1 | 46.42 | 2.20 | 1152.50 | 1137.12 | 1231.45 | 1231.45 | 11.00 | 0.89 |
+| 1,500 | 2 | 49.14 | 2.23 | 1225.71 | 1222.54 | 1251.58 | 1251.58 | 11.17 | 0.85 |
+| 200 | 1 | 45.12 | 3.39 | 346.32 | 314.90 | 439.21 | 439.21 | 16.96 | 2.67 |
+| 200 | 2 | 43.98 | 3.36 | 321.45 | 298.89 | 436.47 | 436.47 | 16.79 | 2.41 |
+
+Shorter polling reduced completion time but raised CPU use and acceptance P95 from 18.77–22.02 to 39.46–42.04 ms. The default stays at 1,500 ms. With ten samples, nearest-rank P95 and P99 both select the maximum.
+
+Across all client levels each configuration completed 60 journeys, 300 internal jobs and 210 signed deliveries with 0% SDK errors and no timeouts. Financial checks passed. Both comparisons include the wallet locking fix. These single-host results cannot establish production capacity. [Methodology](docs/PERFORMANCE.md) · [Tuning](docs/PERFORMANCE_TUNING.md)
+
+## Contributing
+
+Read [the contributor guide](CONTRIBUTING.md) and [developer workflow](docs/DEVELOPER_GUIDE.md). Start from current main. Suggested branches include `fix/refund-replay` and `docs/sdk-setup`. Use focused Conventional Commits, add regression tests and run the isolated checks above. Open a pull request describing the change, risks, migration impact and actual test results. Report reproducible issues with versions, sanitized logs and expected versus observed behavior. Follow [security guidance](SECURITY.md) for sensitive findings.
+
+## Roadmap
+
+| Stage | Scope |
+|---|---|
+| Complete | Simulated checkout, ledger, SDK, signed callbacks, isolated verification, local benchmarks and Windows onboarding |
+| In review | Repository presentation, architecture walkthroughs and screen gallery |
+| Planned | Contribution infrastructure and broader distributed integration verification |
+| Possible extensions | Cross-browser automation, multi-JVM recovery and sustained lock-contention measurements |
+
+The shared database and process-local profile cache constrain scale-out. Direct service security, operational hardening and longer failure drills remain open. Use synthetic data only. This educational system provides no banking certification or compliance guarantee.
+
+## Author and license
+
+**Rutvik Dhami** · Senior Software Engineer · [GitHub](https://github.com/rutvikpatel15) · [LinkedIn](https://www.linkedin.com/in/rutvik-dhami-140359220/) · [Portfolio](https://portfolio-ten-gray-84.vercel.app/)
+
+Released under the [MIT License](LICENSE).

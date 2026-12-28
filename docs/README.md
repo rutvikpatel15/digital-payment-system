@@ -17,3 +17,11 @@ Start with [your first simulated payment](../QUICK_START.md). Choose the disposa
 | Measure performance | [Benchmarks](PERFORMANCE.md), [results](BENCHMARK_RESULTS.md), [tuning](PERFORMANCE_TUNING.md) and [database findings](DATABASE_OPTIMIZATION.md) |
 
 Project history is recorded in [PROGRESS.md](../PROGRESS.md) and [PROJECT_AUDIT.md](../PROJECT_AUDIT.md).
+
+
+## Explore the system
+
+- [Payment flows and database relationships](PAYMENT_FLOWS.md) · [Screen gallery](GALLERY.md)
+- [Class design](LLD.md) · [Database design](DATABASE_DESIGN.md) · [Queue recovery](QUEUE_ARCHITECTURE.md) · [Concurrency](CONCURRENCY.md) · [Patterns](DESIGN_PATTERNS.md)
+- [IDE configuration](IDE_SETUP.md) · [pgAdmin](PGADMIN_SETUP.md) · [API inventory](API_DOCUMENTATION.md)
+- [Current verification snapshot](../README.md#testing) · Historical [test](../TEST_REPORT.md) and [performance](../PERFORMANCE_REPORT.md) reports
