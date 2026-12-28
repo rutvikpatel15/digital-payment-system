@@ -211,4 +211,32 @@ class LivePaymentTest {
                     .containsAll(List.of("walletId", "page", "size")));
         }
     }
+
+    @Test void developerCheckoutSavesPdf(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws Exception {
+        UUID payment=CheckoutExample.run(origin,folder);
+        byte[] bytes=java.nio.file.Files.readAllBytes(folder.resolve(payment+".pdf"));
+        assertEquals("%PDF",new String(bytes,0,4,java.nio.charset.StandardCharsets.US_ASCII));
+    }
+
+    @Test void documentedOperationsExposeTracingAndAccessRules() throws Exception {
+        try(var http=HttpClient.newHttpClient()){
+            var api=request(http,"/v3/api-docs",null);
+            var paths=api.required("paths");
+            var routes=paths.fields();
+            int count=0;
+            while(routes.hasNext()){
+                var entry=routes.next();
+                if(!entry.getKey().startsWith("/api/v1/")) continue;
+                for(var op:entry.getValue()){
+                    assertFalse(op.path("summary").asText().isBlank(),entry.getKey());
+                    assertTrue(op.required("parameters").findValuesAsText("name").contains("X-Correlation-ID"));
+                    boolean open=entry.getKey().matches("/api/v1/auth/(register|login|refresh)");
+                    assertEquals(!open,op.path("security").has(0),entry.getKey());
+                    count++;
+                }
+            }
+            assertTrue(count>=47);
+            assertTrue(api.at("/components/schemas/LocalError/properties").has("error"));
+        }
+    }
 }

@@ -17,14 +17,17 @@ public final class LocalExample {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) throw new IllegalArgumentException("Supply one operation");
+        String origin = System.getenv().getOrDefault("DEMO_ORIGIN", "http://127.0.0.1:8181");
+        if (!origin.matches("http://(127[.]0[.]0[.]1|localhost):[0-9]{1,5}"))
+            throw new IllegalArgumentException("Use a loopback origin");
         String token = System.getenv("DEMO_ACCESS_TOKEN");
         if (token == null || token.isBlank()) {
-            try (var auth = PaymentClient.builder().build()) {
+            try (var auth = PaymentClient.builder().baseUrl(origin).build()) {
                 token = auth.login(new PaymentClient.Credentials(env("DEMO_EMAIL"), env("DEMO_PASSWORD")))
                         .accessToken();
             }
         }
-        try (var client = PaymentClient.builder().accessToken(token).build()) {
+        try (var client = PaymentClient.builder().baseUrl(origin).accessToken(token).build()) {
             switch (args[0]) {
                 case "balance" -> System.out.println(client.wallet(wallet()).balance());
                 case "history" -> {
