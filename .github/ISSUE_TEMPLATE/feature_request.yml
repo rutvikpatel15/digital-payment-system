@@ -1,0 +1,45 @@
+name: Feature request
+description: Propose an improvement to the simulated payment system.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use synthetic data only. Remove secrets, personal details, account IDs and financial records.
+        For suspected vulnerabilities, follow the [private reporting policy](https://github.com/rutvikpatel15/digital-payment-system/security/policy) instead.
+  - type: textarea
+    id: problem-statement
+    attributes:
+      label: Problem statement
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-functionality
+    attributes:
+      label: Proposed functionality
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+    validations:
+      required: true
+  - type: textarea
+    id: expected-benefit
+    attributes:
+      label: Expected benefit
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives-considered
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: true
+  - type: textarea
+    id: backward-compatibility-considerations
+    attributes:
+      label: Backward compatibility considerations
+      description: "Consider API, SDK, stored data and migration impact. Enter None if unaffected."
+    validations:
+      required: true

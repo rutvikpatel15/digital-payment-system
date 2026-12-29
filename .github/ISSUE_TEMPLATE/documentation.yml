@@ -1,0 +1,32 @@
+name: Documentation correction
+description: Identify a confusing instruction or missing example.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use synthetic data only. Remove secrets, personal details, account IDs and financial records.
+        For suspected vulnerabilities, follow the [private reporting policy](https://github.com/rutvikpatel15/digital-payment-system/security/policy) instead.
+  - type: input
+    id: guide-and-section
+    attributes:
+      label: Guide and section
+    validations:
+      required: true
+  - type: textarea
+    id: what-is-unclear
+    attributes:
+      label: What is unclear
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-correction
+    attributes:
+      label: Proposed correction
+    validations:
+      required: true
+  - type: textarea
+    id: how-to-verify
+    attributes:
+      label: How to verify
+    validations:
+      required: true

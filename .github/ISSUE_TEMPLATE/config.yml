@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security reporting instructions
+    url: https://github.com/rutvikpatel15/digital-payment-system/security/policy
+    about: Read the private reporting guidance before sharing any sensitive details.
