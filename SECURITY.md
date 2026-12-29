@@ -13,3 +13,15 @@ Review the candidate files with `git add --dry-run .` and check for ignored file
 ## Separate optional services
 
 This is a synthetic demo under development. The gateway verifies HMAC JWTs and checks ADMIN access for ledger and notification routes. The direct service endpoints still permit unauthenticated access and wallet ownership is not enforced; Compose binds host ports to loopback, but this is not an Internet-ready security boundary. Do not use real personal or financial data. Report vulnerabilities privately to the repository owner. Set strong PostgreSQL, JWT, and Grafana secrets in `.env`; never commit that file.
+
+
+## Scope and private disclosure
+
+There is no published support matrix or guaranteed response deadline. Include the affected commit or SDK snapshot and whether the problem affects the local application or optional services. The project simulates payments and is unsuitable for real customer data or bank credentials.
+
+1. Open this repository's **Security** tab. If **Report a vulnerability** is available, use it to send a private report. Include impact, the affected module, synthetic reproduction details and relevant configuration names only.
+2. If private reporting is unavailable, use an existing verified private channel with the owner. If none is available, ask the owner to enable private reporting without revealing the problem. Withhold technical details until a private channel exists.
+3. Avoid public issues, pull requests, workflow artifacts or screenshots containing sensitive details. Remove identifiers and secrets even from private reproductions. Coordinate disclosure after a fix can be reviewed.
+4. If a secret was exposed, revoke or rotate it promptly and notify the owner privately. Removing a file from a later commit does not revoke a credential.
+
+Use isolated verification and loopback mock receivers. Avoid untrusted changes with access to personal configuration. Maintainers should review dependency advisories, upstream changes, lockfile differences and affected tests before merging. Security-sensitive fixes require private coordination. See [GitHub's reporting instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
