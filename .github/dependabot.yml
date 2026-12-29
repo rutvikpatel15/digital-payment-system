@@ -1,0 +1,83 @@
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directories:
+      - "/backend"
+      - "/backend/api-gateway"
+      - "/backend/coverage-report"
+      - "/backend/local-backend"
+      - "/backend/services/auth-service"
+      - "/backend/services/ledger-service"
+      - "/backend/services/notification-service"
+      - "/backend/services/payment-service"
+      - "/backend/services/user-service"
+      - "/backend/services/wallet-service"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      backend-routine:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "maven"
+    directory: "/payment-sdk-java"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      sdk-routine:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      frontend-routine:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      actions-routine:
+        patterns:
+          - "*"
+  - package-ecosystem: "docker"
+    directories:
+      - "/backend/api-gateway"
+      - "/backend/services/auth-service"
+      - "/backend/services/ledger-service"
+      - "/backend/services/notification-service"
+      - "/backend/services/payment-service"
+      - "/backend/services/user-service"
+      - "/backend/services/wallet-service"
+      - "/frontend"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      images-routine:
+        patterns:
+          - "*"
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      compose-routine:
+        patterns:
+          - "*"
