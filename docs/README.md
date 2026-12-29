@@ -37,3 +37,11 @@ Project history is recorded in [PROGRESS.md](../PROGRESS.md) and [PROJECT_AUDIT.
 | Which guarantees cross processes? | [Distributed systems](DISTRIBUTED_SYSTEMS.md) and [reliability](SCALABILITY.md) |
 | How much traffic should we model? | [Hypothetical sizing](CAPACITY_ESTIMATION.md) |
 | Why these choices? | [Decision records](adr/README.md) and [interview walkthroughs](SYSTEM_DESIGN_INTERVIEW.md) |
+
+
+## Community
+
+- [Contribute](../CONTRIBUTING.md) · [Task list](CONTRIBUTOR_TASKS.md) · [Coding standards](CODING_STANDARDS.md) · [Pull request checklist](../.github/PULL_REQUEST_TEMPLATE.md)
+- [Support](../SUPPORT.md) · [Conduct](../CODE_OF_CONDUCT.md) · [Security](../SECURITY.md)
+- [Maintainer guide](MAINTAINER_GUIDE.md) · [Suggested labels](GITHUB_LABELS.md) · [Readiness audit](OPEN_SOURCE_READINESS.md)
+- [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)

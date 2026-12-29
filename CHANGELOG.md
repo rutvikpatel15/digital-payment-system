@@ -1,27 +1,39 @@
 # Changelog
 
-## 24 December 2026
-
-Verified distinct sender and receiver accounts, paired ledger amounts, duplicate payment replay, transaction filtering, a rejected dispute, partial and full refunds, receipt PDF and CSV export. A nonexistent recipient returned the expected HTTP 404 and a readable message.
-
-## Local Windows update, 21 December 2026
-
- 
- WalletController creates a PENDING payment and a payment.request event in one transaction. The worker locks the payment and both wallets in Java UUID order. MoneyPolicy checks scale, available funds and the daily total. Each transfer inserts opposite ledger amounts. A full refund uses a new reverse transfer and requires available recipient funds.
- 
- LocalEvents now handles durable delivery using leases. The React client uses the signed-in account, shows queue and business metrics to admins and downloads PDFs. PowerShell 5.1 generated secrets successfully and a simulated rerun preserved the credential file. No live password changes were attempted. 9 selected JUnit tests passed offline. The local runtime has 34 mapped HTTP methods and 19 table definitions.
- 
- Both package registries refused TCP connections in this session. No .env or administrator credentials were available. Run setup-local.bat with registry access and the hidden prompt, then verify the live application. Refund approval, comprehensive account administration and failure injection remain open. See [test report](TEST_REPORT.md). Older entries below describe earlier work and the optional service modules.
- 
- # Changelog
-
 ## Unreleased
 
-- Implemented service APIs, gateway JWT validation, wallet ledger and payment flows, Kafka outbox notifications, local monitoring, and connected React screens. The service modules now compile. Their optional deployment stack has not been run.
+This summary follows the local Git history through ce0749b. The SDK remains 0.1.0-SNAPSHOT. Earlier local verification notes did not establish tagged releases.
 
-## 2026-12-23
+### Added
 
-- Repaired the Windows launcher, added lifecycle commands and aligned local ports 8181 and 5181.
-- Fixed preflight handling and added credential, authorization, queue recovery, browser and HTTP regression checks.
-- Corrected Vite package parsing and verified partial refund replay and dispute approval.
-- Recorded measured local coverage, load timings, screenshots and limitations.
+- Initial simulator, frontend, service modules, gateway, ledger and operational examples (981d0c1).
+- Transactional webhook delivery, retry history and lease recovery (057a2f9).
+- Standalone Java SDK with signature verification (31a710c), checkout and Spring consumer examples (6c5fdf5).
+- Isolated demo and developer menu (32ab20d).
+
+### Changed
+
+- Separated payment posting and ledger safety from the local facade and added request correlation (89b64c1).
+
+### Fixed
+
+- Required a transfer identity for capture and refund (51f9563).
+- Preserved interruption during distributed outbox publication (763b33b).
+- Corrected the PostgreSQL foreign-key lock conflict observed under concurrent posting (139c72f).
+
+### Testing
+
+- Added isolated wallet locking, rollback and service tests (0329397, ba0f673) and frontend regression coverage (c7cf140).
+- Recorded UUID ordering and refund race coverage variation (ba6b9de). See [test evidence](PROGRESS.md).
+
+### Performance
+
+- Added bounded isolated workloads and CSV, JSON and HTML reporting (ede8caf, 5aec09e). Documented the polling trade-off (cd8be0a).
+
+### Documentation
+
+- Expanded OpenAPI, Postman and onboarding material (8d1ab87, 9172394).
+- Added screenshots, system diagrams, a revised README and verification results (4525894 through cda68f2).
+- Added migration inventory, design guides, capacity estimates, decision records and interview preparation (2fd1d7b through ce0749b).
+
+Earlier local test reports, including PDF, CSV, refund and dispute checks, remain in [test records](TEST_REPORT.md) and [the audit](PROJECT_AUDIT.md).

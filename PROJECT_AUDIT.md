@@ -88,3 +88,10 @@ The first demo health check timed out during parallel verification. A separate r
 Reviewed five local and seven service Flyway migrations. The current local inventory has 24 application tables excluding Flyway history. Service migration histories remain separate. The design distinguishes atomic local posting, optional distributed modules and hypothetical operational capacity. No infrastructure was provisioned for the capacity model.
 
 Both isolated runs passed. The four changing distributed wallet branch outcomes are tied to UUID ordering. A separate local refund eligibility branch also varied. The earlier 89.50% aggregate cannot be reconstructed conclusively from totals alone. See [concurrency evidence](docs/CONCURRENCY.md#reproducing-the-branch-count-variation). Line coverage remained 95.33% aggregate, 97.13% local, 98.04% wallet, 97.44% webhook and 95.14% SDK.
+
+
+## Phase 11 — Community readiness
+
+The existing CI runs backend and frontend checks. Standalone SDK verification remains a local responsibility. Retained the MIT license and attribution, editor settings, ignore rules and current dependency versions. Reviewed 11 Maven manifests, the frontend lockfile, GitHub Actions, eight Dockerfiles and Compose for update coverage. The owner rule uses the verified personal repository owner. Hosted behavior and private reporting settings require maintainer confirmation after merge.
+
+The [readiness assessment](docs/OPEN_SOURCE_READINESS.md) distinguishes local verification from adoption evidence. The prior portfolio URL returned HTTP 404 and was removed from the README pending a verified replacement. External participation, production deployments and program selection remain unverified.

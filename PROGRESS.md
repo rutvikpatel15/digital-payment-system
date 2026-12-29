@@ -183,3 +183,10 @@ Rendered eleven diagrams with Mermaid 11.12.0 in Edge. Captured five 1440 × 900
 Verified main and origin/main at cda68f2 before editing. Added [system design guides](docs/README.md#system-design), a migration-derived inventory, concurrency and recovery flows, a hypothetical capacity model, 12 decision records and interview walkthroughs. No runtime or test changes.
 
 Two isolated Java runs each passed 119 backend and 20 SDK tests. The 17 frontend tests and production build passed. Total 156 distinct regression tests. Aggregate lines stayed at 1103/1157 (95.33%). Aggregate branches were 538/600 then 533/600. See [line-level analysis](docs/CONCURRENCY.md#reproducing-the-branch-count-variation).
+
+
+## Phase 11 — Contribution infrastructure
+
+Verified a clean main synchronized with origin/main at ce0749b before editing. Added [community guidance](docs/README.md#community), 13 scoped contributor tasks, four GitHub issue forms, a PR checklist, owner routing and monthly dependency update configuration. No remote changes were made.
+
+Windows isolated verification passed 119 backend and 20 SDK tests including seven architecture checks. All 17 React tests passed, for 156 total. The frontend build passed with a 925.54 kB minified entry chunk warning. Backend JaCoCo covered 1103/1157 lines (95.33%) and 538/600 branches (89.67%). PostgreSQL shut down and no fixture data directory remained.

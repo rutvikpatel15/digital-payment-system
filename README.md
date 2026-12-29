@@ -241,21 +241,25 @@ Across all client levels each configuration completed 60 journeys, 300 internal 
 
 ## Contributing
 
+Start with [contributor tasks](docs/CONTRIBUTOR_TASKS.md) or [support](SUPPORT.md). Follow the [code of conduct](CODE_OF_CONDUCT.md) and [private reporting policy](SECURITY.md).
+
 Read [the contributor guide](CONTRIBUTING.md) and [developer workflow](docs/DEVELOPER_GUIDE.md). Start from current main. Suggested branches include `fix/refund-replay` and `docs/sdk-setup`. Use focused Conventional Commits, add regression tests and run the isolated checks above. Open a pull request describing the change, risks, migration impact and actual test results. Report reproducible issues with versions, sanitized logs and expected versus observed behavior. Follow [security guidance](SECURITY.md) for sensitive findings.
 
 ## Roadmap
 
+See [priorities and open work](ROADMAP.md) and the [changelog](CHANGELOG.md).
+
 | Stage | Scope |
 |---|---|
-| Complete | Simulated checkout, ledger, SDK, signed callbacks, isolated verification, local benchmarks and Windows onboarding |
-| In review | System design walkthroughs, capacity estimates and decision records |
-| Planned | Contribution infrastructure and broader distributed integration verification |
+| Complete | Simulated checkout, ledger, SDK, signed callbacks, isolated verification, local benchmarks and Windows onboarding and system design guides |
+| In review | Contribution guidelines, issue forms and maintenance workflows |
+| Planned | Deterministic branch tests, SDK CI and distributed integration verification |
 | Possible extensions | Cross-browser automation, multi-JVM recovery and sustained lock-contention measurements |
 
 The shared database and process-local profile cache constrain scale-out. Direct service security, operational hardening and longer failure drills remain open. Use synthetic data only. This educational system provides no banking certification or compliance guarantee.
 
 ## Author and license
 
-**Rutvik Dhami** · Senior Software Engineer · [GitHub](https://github.com/rutvikpatel15) · [LinkedIn](https://www.linkedin.com/in/rutvik-dhami-140359220/) · [Portfolio](https://portfolio-ten-gray-84.vercel.app/)
+**Rutvik Dhami** · Senior Software Engineer · [GitHub](https://github.com/rutvikpatel15) · [LinkedIn](https://www.linkedin.com/in/rutvik-dhami-140359220/)
 
 Released under the [MIT License](LICENSE).
