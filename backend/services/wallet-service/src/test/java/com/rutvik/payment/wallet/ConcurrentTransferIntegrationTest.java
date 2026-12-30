@@ -90,6 +90,22 @@ class ConcurrentTransferIntegrationTest {
     assertTrue(wallets.isReconciled(to));
   }
 
+  @Test void bothUuidOrderingsDebitTheActualSender() {
+    UUID a = wallets.create(UUID.randomUUID()).getId();
+    UUID b = wallets.create(UUID.randomUUID()).getId();
+    UUID low = a.compareTo(b) < 0 ? a : b;
+    UUID high = low.equals(a) ? b : a;
+    wallets.deposit("seed-"+low, low, BigDecimal.TEN);
+    wallets.transfer("forward-"+low, new TransferRequest(low, high, new BigDecimal("4.00")));
+    assertEquals(0, wallets.get(low).getBalance().compareTo(new BigDecimal("6.00")));
+    assertEquals(0, wallets.get(high).getBalance().compareTo(new BigDecimal("4.00")));
+    wallets.transfer("reverse-"+high, new TransferRequest(high, low, BigDecimal.ONE));
+    assertEquals(0, wallets.get(low).getBalance().compareTo(new BigDecimal("7.00")));
+    assertEquals(0, wallets.get(high).getBalance().compareTo(new BigDecimal("3.00")));
+    assertTrue(wallets.isReconciled(low));
+    assertTrue(wallets.isReconciled(high));
+  }
+
   @Test void concurrentTransfersCannotOverspend() throws Exception {
     long before = transfers.count();
     Wallet source=wallets.create(UUID.randomUUID());
