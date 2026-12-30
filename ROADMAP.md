@@ -17,7 +17,7 @@ This is a prioritization guide. Items beyond the completed section are proposals
 ## Short term
 
 - Verify setup independently on Linux and macOS. Extend SDK examples for uncertain payment outcomes.
-- Improve keyboard access and refund prompts. Measure and reduce initial dashboard JavaScript.
+- Extend keyboard and screen reader testing across devices. Explore a customer refund history API and monitor deferred chart costs.
 - Demonstrate receiver deduplication across restarts and define retention for delivery and attempt history.
 
 ## Medium term

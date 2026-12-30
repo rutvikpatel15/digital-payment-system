@@ -15,7 +15,9 @@
 
 A checkout can time out after the server has accepted it. Should the client submit again? This project makes that question observable. Replay an order with its original key, look up the same payment ID, then reconcile the resulting wallet balances. Use the standalone SDK in your own Java application or study the transaction boundaries in the Spring backend.
 
-[![Synthetic customer wallet with balance, deposit and payment controls](docs/images/wallet.png)](docs/GALLERY.md)
+[Flow web client](docs/FRONTEND.md) · [Accessibility checks](docs/ACCESSIBILITY.md) · [Bundle measurements](docs/FRONTEND_PERFORMANCE.md)
+
+[![Synthetic customer wallet with balance, deposit and payment controls](docs/images/flow-overview.png)](docs/GALLERY.md)
 
 [Screen gallery](docs/GALLERY.md) · [Developer documentation](docs/README.md) · [CI workflow](.github/workflows/ci.yml) · [Security](SECURITY.md)
 
@@ -196,7 +198,7 @@ npm.cmd --prefix frontend run test
 npm.cmd --prefix frontend run build
 ~~~
 
-**Phase 12 local verification · 158 tests passed** — 121 backend, 20 SDK and 17 React. The frontend production build passed. The categories below overlap and illustrate the suite.
+**Phase 13 local verification · 167 tests passed** — 121 backend, 20 SDK and 26 React. The frontend production build passed. The categories below overlap and illustrate the suite.
 
 | Selected checks | Passing tests included above |
 |---|---:|

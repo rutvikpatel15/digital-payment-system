@@ -197,3 +197,9 @@ Windows isolated verification passed 119 backend and 20 SDK tests including seve
 Verified main and origin/main at 95d1e68. Replaced automatic Actions triggers with three [manual entry points](docs/GITHUB_ACTIONS.md). Local verification accepts uncommitted changes. The dispatch helper requires a clean synchronized main before and after the full local gate. No remote workflow was requested.
 
 The Windows gate passed 121 backend, 20 standalone SDK and 17 React regression tests (158 total), plus three Spring consumer checks. Backend lines 1103/1157 (95.33%) and branches 538/600 (89.67%). SDK lines 176/185 (95.14%). Frontend build passed with a 925,536-byte JavaScript bundle. The release packaging helper produced two JARs and a frontend archive with independently checked SHA-256 digests. Hosted runner setup and release clean build remain unverified.
+
+## Phase 13 — Flow frontend
+
+Implemented the responsive [customer workspace](docs/FRONTEND.md), payment review and settlement tracking, keyboard refund dialog, webhook controls, theme and lazy chart loading. See the [gallery](docs/GALLERY.md) and [paired measurements](docs/FRONTEND_PERFORMANCE.md).
+
+Local verify-before-ci passed 23 checks. The regression suite rose from 158 to 167 passing tests (121 backend, 20 SDK, 26 React), plus three separate Spring checks. Backend line coverage remained 95.33%, branch coverage 89.67% and SDK line coverage 95.14%. Frontend V8 measured 74.98% lines and 76.16% branches. No remote workflow was dispatched.

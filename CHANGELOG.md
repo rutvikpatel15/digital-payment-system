@@ -4,6 +4,11 @@
 
 This summary follows the local Git history through ce0749b. The SDK remains 0.1.0-SNAPSHOT. Earlier local verification notes did not establish tagged releases.
 
+### Flow frontend
+
+- Added responsive navigation, a persistent theme, a reviewed payment flow and webhook controls. Refund confirmation now supports keyboard input. Charts and authenticated routes load separately.
+- Added Vitest V8 coverage and [browser evidence](docs/GALLERY.md).
+
 ### Added
 
 - Initial simulator, frontend, service modules, gateway, ledger and operational examples (981d0c1).

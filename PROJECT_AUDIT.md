@@ -102,3 +102,13 @@ The [readiness assessment](docs/OPEN_SOURCE_READINESS.md) distinguishes local ve
 The previous workflow subscribed to push and pull request events and omitted standalone SDK verification. The replacement workflows accept only manual dispatch and check the SHA before checkout. The [local gate](docs/QUALITY_GATES.md) cannot trigger Actions. The separate operator helper checks synchronization twice. Tested blocked and successful dispatch paths with mocks and a real dirty-tree refusal. A SHA input alone cannot attest to local testing by a user who dispatches directly from GitHub.
 
 The Windows PowerShell wrapper now separates Maven stderr from process status and retains the child process handle. An interrupted development run left one temporary cluster, which was identified, stopped and removed. The successful final run cleaned up both isolated fixtures. No persistent database, production application code, coverage exclusions or Dependabot configuration changed. No GitHub-hosted run, deployment or package publication occurred.
+
+## Phase 13 — Frontend verification
+
+The previous wallet combined mutations and navigation in the entry module and used native prompts for refunds. Flow now separates authentication, workspace, payment actions, statements, operations and webhook management. Initial JS decreased from 925,536 to 460,946 bytes. All chunks total 911,766 bytes. The loaded chart library remains the largest deferred dependency.
+
+The isolated Windows demo passed an Edge customer journey with synthetic recipients, a deposit, direct transfer, tracked payment, PDF download, refund via Enter and logout. No console errors or HTTP error responses were observed during the successful run. The temporary demo was stopped. [Accessibility checks](docs/ACCESSIBILITY.md) report the specific viewport and keyboard coverage. Administrative data and webhook changes were exercised with frontend mocks. No external deliveries were initiated.
+
+All 23 local checks passed with 141 Java including SDK and 26 frontend tests, plus three separate Spring checks. TypeScript and production build passed. Frontend V8 coverage was 74.98% statements and lines, 76.16% branches and 60% functions. Backend JaCoCo measured 1,103/1,157 lines and 538/600 branches. The SDK covered 176/185 lines. CI entry points remain manual.
+
+Follow-up work includes assistive technology testing, real administrator and local webhook lifecycle browser checks, cross-browser coverage and complete customer refund history if the API is extended. The API lacks beneficiary deletion. Uncertain submission retries retain the key while the dialog stays open.
