@@ -4,7 +4,7 @@ Welcome! You can improve a confusing setup step, add a regression test, make the
 
 ## Choose a first contribution
 
-Try the deterministic refund test in task T2. Read the [race analysis](docs/CONCURRENCY.md#reproducing-the-branch-count-variation), search existing issues and describe the proposed assertion. Reproduce the current behavior in the isolated fixture. Add one sequential case beside the existing race, run verification and share the before/after behavior. Keep the concurrent test. A documentation-only alternative is to verify the platform guide on a clean machine and record the exact steps that worked.
+Use T5 to trace how refund input distinguishes cancellation from a blank amount. Read the existing dashboard tests, discuss the proposed keyboard interaction, then add a focused test for cancellation before changing the control. A documentation-only alternative is to verify the platform guide on a clean machine and record the exact steps that worked.
 
 ## Prepare a fork
 
@@ -35,6 +35,8 @@ mvn.cmd -f payment-sdk-java/pom.xml package -DskipTests
 Use the printed URL and disposable credentials. Stop via `.\stop-demo.bat` from another terminal in the checkout before rebuilding. A JVM can lock its JAR on Windows. The [demo](docs/DEMO_GUIDE.md) generates its own settings. For persistent development read [configuration](docs/CONFIGURATION.md) first. Never reuse a shared or personal application database for tests.
 
 ## Verify the change
+
+Run **.\verify-before-ci.bat** for the full [local gate](docs/CI_CD.md), including uncommitted edits. No push or pull request starts these workflows. Only a maintainer should request a hosted run after verification. The commands below are individual checks.
 
 The package commands above only build artifacts. Run the following from the repository root for code changes.
 

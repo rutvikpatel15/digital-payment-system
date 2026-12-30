@@ -45,3 +45,8 @@ Project history is recorded in [PROGRESS.md](../PROGRESS.md) and [PROJECT_AUDIT.
 - [Support](../SUPPORT.md) · [Conduct](../CODE_OF_CONDUCT.md) · [Security](../SECURITY.md)
 - [Maintainer guide](MAINTAINER_GUIDE.md) · [Suggested labels](GITHUB_LABELS.md) · [Readiness audit](OPEN_SOURCE_READINESS.md)
 - [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md)
+
+
+## Manual CI
+
+[Local verification](CI_CD.md) · [GitHub Actions](GITHUB_ACTIONS.md) · [Quality gates](QUALITY_GATES.md) · [Build troubleshooting](BUILD_TROUBLESHOOTING.md)

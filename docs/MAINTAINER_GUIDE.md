@@ -30,7 +30,7 @@
 
 Run the [contributor checks](../CONTRIBUTING.md#verify-the-change) from a clean environment. Compare Surefire failures, errors and skipped counts with the applicable baseline. Inspect JaCoCo XML by module and source line. The [known five variable branch outcomes](CONCURRENCY.md#reproducing-the-branch-count-variation) warrant investigation when counts move. Reject changes that hide failures through exclusions or retries. Confirm that temporary PostgreSQL shut down.
 
-Hosted CI checks backend and frontend. The standalone SDK needs separate verification. Use the isolated workflow for live integration checks. For UI changes check keyboard behavior, empty states and screenshots. For benchmark claims require raw counts, hardware, warm-up, repeated runs and financial invariants. For docs validate relative paths with case sensitivity, anchors, examples and Mermaid rendering.
+The [manual workflow](GITHUB_ACTIONS.md) includes the standalone SDK and live integrations. Pull requests do not trigger verification. Require local evidence and review before requesting a synchronized main run. For UI changes check keyboard behavior, empty states and screenshots. For benchmark claims require raw counts, hardware, warm-up, repeated runs and financial invariants. For docs validate relative paths with case sensitivity, anchors, examples and Mermaid rendering.
 
 ## Dependency review
 
