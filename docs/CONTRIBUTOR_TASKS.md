@@ -42,21 +42,21 @@ The [macOS steps](INSTALLATION.md) assume tool locations that may vary by archit
 - **Verification** — Verify tool versions, builds, startup and cleanup using a disposable environment. Distinguish observed results from assumptions.
 - **Dependencies** — macOS and documented prerequisites
 
-## T5. Make partial refunds keyboard friendly
+## T5. Make partial refunds keyboard friendly (implemented locally in Phase 13)
 
 **Intermediate** · Suggested labels frontend, accessibility
 
-The [dashboard](../frontend/src/main.tsx) uses a browser prompt for refunds. An inline form could explain blank versus partial amounts.
+The [refund form](../frontend/src/History.tsx) replaced the prompt. Vitest checks focus, cancel, invalid values, blank remaining amount and double activation. Edge submitted a partial amount with Enter. See [keyboard checks](ACCESSIBILITY.md).
 
 - **Acceptance** — Expose an accessible name, cancel path, validation feedback and focus restoration. Cancel must send zero requests. Blank must still mean remaining balance.
 - **Verification** — Extend [dashboard tests](../frontend/src/Dashboard.test.tsx) for keyboard submission, cancellation, invalid input and double activation.
 - **Dependencies** — React, Vitest and manual keyboard check
 
-## T6. Measure deferred dashboard charts
+## T6. Measure deferred dashboard charts (implemented locally in Phase 13)
 
 **Intermediate** · Suggested labels frontend, performance
 
-[main.tsx](../frontend/src/main.tsx) statically imports Recharts. The Phase 11 build reported a 925.54 kB minified JavaScript chunk.
+The [workspace](../frontend/src/Workspace.tsx) now loads activity charts on demand. See the [paired build comparison](FRONTEND_PERFORMANCE.md) for initial and deferred bytes.
 
 - **Acceptance** — Compare lazy chart loading with the current entry. Preserve loading and error states. Document measured initial and subsequent bytes. Avoid raising warning limits.
 - **Verification** — Run Vitest and production builds on the same lockfile. Check login and chart rendering with an empty browser cache.

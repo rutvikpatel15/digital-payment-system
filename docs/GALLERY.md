@@ -1,29 +1,23 @@
-# A customer checkout in the Windows demo
+# Flow screen gallery
 
-These 1440 × 900 Edge screenshots show an isolated session using synthetic data. Each run generates different IDs.
+These Edge captures use one disposable demo and synthetic funds. Desktop images are 1440 × 940. No signing secrets or passwords were entered in the captured forms.
 
-## Sign in or register
+![Dashboard after a deposit, transfer, tracked payment and partial refund](images/flow-overview.png)
 
-![Shared form with login and registration actions](images/account.png)
+## Open a wallet
 
-## Check the wallet
+[Sign in](images/flow-login.png) · [Register](images/flow-register.png) · [Wallet and reconciliation](images/flow-wallet.png) · [Saved beneficiaries](images/flow-beneficiaries.png)
 
-![Customer wallet after the demo funding and refund sequence](images/wallet.png)
+## Send and track money
 
-## Prepare a payment
+[Amount and method](images/flow-send.png) · [Review](images/flow-review.png) · [Completed payment](images/flow-success.png) · [Transaction history](images/flow-history.png) · [Ledger detail](images/flow-details.png) · [Partial refund](images/flow-refund.png)
 
-![Send money form with the demo recipient and INR 10 entered](images/send.png)
+## Preferences and integrations
 
-## Inspect the statement
-
-![Account statement after a simulated payment](images/history.png)
-
-## Find refund actions
-
-![Payments list with the completed payment and refund action](images/refund.png)
+[Webhook subscriptions](images/flow-webhooks.png) · [Dark dashboard](images/flow-dark.png) · [Mobile at 390 px](images/flow-mobile.png) · [Tablet at 768 px](images/flow-tablet.png)
 
 ## Reproduce
 
-Run [the disposable demo](DEMO_GUIDE.md). Open the printed frontend in a fresh browser profile. Capture the empty form before entering temporary credentials. After login scroll to the wallet, enter the printed recipient and 10, confirm Send payment and wait for completion. Scroll to Account statement and Payments. Keep credentials outside the frame. Stop the demo with `stop-demo.bat`.
+Start [the isolated demo](DEMO_GUIDE.md). Open its printed URL in a fresh profile. Capture the authentication screens before entering any values. Register a synthetic customer. Deposit ₹15,400 and save the printed recipient. Send ₹200 as a direct transfer and ₹540.50 as a tracked payment. Wait for completion before downloading the PDF. Open Transactions and refund ₹40.50. The overview should show ₹14,700 if there were no other movements. Stop with `stop-demo.bat`.
 
-Earlier repository images show [the PDF receipt](screenshots/payment-receipt.png), [administration](screenshots/admin-dashboard.png), [mobile](screenshots/mobile-view.png) and [tablet](screenshots/tablet.png). These are historical references. The current capture used a customer account. For reconciliation use the authorized administrator Ledger checks panel in a dedicated development environment. Manage webhook subscriptions through [the API](WEBHOOKS.md).
+These captures use customer privileges. The [older administration image](screenshots/admin-dashboard.png) and [receipt image](screenshots/payment-receipt.png) predate this design.

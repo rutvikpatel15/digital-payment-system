@@ -21,6 +21,7 @@ Project history is recorded in [PROGRESS.md](../PROGRESS.md) and [PROJECT_AUDIT.
 
 ## Explore the system
 
+- [Flow frontend](FRONTEND.md) · [Design system](DESIGN_SYSTEM.md) · [Accessibility](ACCESSIBILITY.md) · [Frontend performance](FRONTEND_PERFORMANCE.md)
 - [Payment flows and database relationships](PAYMENT_FLOWS.md) · [Screen gallery](GALLERY.md)
 - [Class design](LLD.md) · [Database design](DATABASE_DESIGN.md) · [Queue recovery](QUEUE_ARCHITECTURE.md) · [Concurrency](CONCURRENCY.md) · [Patterns](DESIGN_PATTERNS.md)
 - [IDE configuration](IDE_SETUP.md) · [pgAdmin](PGADMIN_SETUP.md) · [API inventory](API_DOCUMENTATION.md)
