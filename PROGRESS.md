@@ -190,3 +190,10 @@ Two isolated Java runs each passed 119 backend and 20 SDK tests. The 17 frontend
 Verified a clean main synchronized with origin/main at ce0749b before editing. Added [community guidance](docs/README.md#community), 13 scoped contributor tasks, four GitHub issue forms, a PR checklist, owner routing and monthly dependency update configuration. No remote changes were made.
 
 Windows isolated verification passed 119 backend and 20 SDK tests including seven architecture checks. All 17 React tests passed, for 156 total. The frontend build passed with a 925.54 kB minified entry chunk warning. Backend JaCoCo covered 1103/1157 lines (95.33%) and 538/600 branches (89.67%). PostgreSQL shut down and no fixture data directory remained.
+
+
+## Phase 12 — Manual CI and local quality gates
+
+Verified main and origin/main at 95d1e68. Replaced automatic Actions triggers with three [manual entry points](docs/GITHUB_ACTIONS.md). Local verification accepts uncommitted changes. The dispatch helper requires a clean synchronized main before and after the full local gate. No remote workflow was requested.
+
+The Windows gate passed 121 backend, 20 standalone SDK and 17 React regression tests (158 total), plus three Spring consumer checks. Backend lines 1103/1157 (95.33%) and branches 538/600 (89.67%). SDK lines 176/185 (95.14%). Frontend build passed with a 925,536-byte JavaScript bundle. The release packaging helper produced two JARs and a frontend archive with independently checked SHA-256 digests. Hosted runner setup and release clean build remain unverified.

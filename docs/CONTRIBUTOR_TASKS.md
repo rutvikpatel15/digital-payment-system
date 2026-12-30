@@ -2,7 +2,7 @@
 
 These are scoped proposals, not published issues or assignments. Search for related work before starting. For larger changes, discuss the contract and test design first. See [contribution steps](../CONTRIBUTING.md), [label suggestions](GITHUB_LABELS.md) and [branch evidence](CONCURRENCY.md#reproducing-the-branch-count-variation).
 
-## T1. Exercise both wallet UUID orderings
+## T1. Exercise both wallet UUID orderings (implemented locally in Phase 12)
 
 **Intermediate** · Suggested labels testing, backend
 
@@ -12,7 +12,7 @@ Random wallet IDs can leave all four ordering branches in [WalletService](../bac
 - **Verification** — Run isolated verification twice and compare lines 30, 31, 34 and 35. Keep the overspend race.
 - **Dependencies** — JDK 21, PostgreSQL 18 fixture
 
-## T2. Separate refund eligibility from race order
+## T2. Separate refund eligibility from race order (implemented locally in Phase 12)
 
 **Introductory** · Suggested labels good first issue, testing
 
@@ -92,7 +92,7 @@ The local [wallet facade](../backend/local-backend/src/main/java/com/rutvik/paym
 - **Verification** — Compare serialized responses before and after. Run OpenAPI checks, live SDK tests and Vitest.
 - **Dependencies** — Jackson, isolated PostgreSQL and compatibility review
 
-## T10. Cover standalone SDK in CI
+## T10. Cover standalone SDK in CI (implemented locally in Phase 12)
 
 **Intermediate** · Suggested labels sdk, testing
 

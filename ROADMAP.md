@@ -11,8 +11,8 @@ This is a prioritization guide. Items beyond the completed section are proposals
 
 ## Current priorities
 
-- Stabilize UUID-order and refund-eligibility coverage while retaining the race tests.
-- Validate contributor workflows on GitHub after the community files reach the default branch. Establish a private reporting route and an SDK verification job.
+- Monitor repeatability of the new UUID-order and refund-eligibility tests alongside the races.
+- Validate contributor workflows on GitHub after the community files reach the default branch. Confirm private reporting and manually verify the SDK workflow on GitHub.
 
 ## Short term
 

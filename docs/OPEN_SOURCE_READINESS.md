@@ -7,7 +7,7 @@ Assessment of the repository at ce0749b plus the proposed community files. The r
 | Documentation | [Quick start](../QUICK_START.md), [design](HIGH_LEVEL_DESIGN.md), [SDK](SDK_GUIDE.md) and [support](../SUPPORT.md) | Check instructions on independent machines and retire obsolete links |
 | Installation | Disposable Windows demo previously verified with cached dependencies | Linux and macOS still need independent runs. Cold-install duration is unknown |
 | Developer usability | Developer menu, API examples and disposable data | Verify accessibility, clean setup and recovery with new contributors |
-| Test automation | Isolated PostgreSQL and Maven verification, Vitest and [CI definition](../.github/workflows/ci.yml) | Add standalone SDK CI. Exercise both wallet orderings and refund outcomes explicitly |
+| Test automation | Isolated PostgreSQL and Maven verification, Vitest and [CI definition](../.github/workflows/ci.yml) | Confirm hosted execution of the [manual SDK and regression gate](CI_CD.md) after merge |
 | Reproducibility | Java 21, Maven POMs, frontend lockfile and isolated migrations | No bit-for-bit reproducibility claim. Track tool and environment differences |
 | Contribution workflow | [Guidelines](../CONTRIBUTING.md), four issue forms, PR checklist, owner rule and [maintainer guide](MAINTAINER_GUIDE.md) | Validate the hosted experience after merge. Confirm reviewer availability |
 | Security and governance | [Security policy](../SECURITY.md), [conduct](../CODE_OF_CONDUCT.md) and dependency update proposals | Confirm private reporting, branch settings and alert routing |

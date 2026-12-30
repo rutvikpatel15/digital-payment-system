@@ -186,6 +186,8 @@ Missing or invalid authentication can return 401. A customer requesting an admin
 
 ## Testing
 
+Run **.\verify-before-ci.bat** locally, including on uncommitted changes. [Manual CI](docs/CI_CD.md) requires an explicit request after verification. No Actions workflow here subscribes to pushes or pull requests. See [quality gates](docs/QUALITY_GATES.md) and [operator instructions](docs/GITHUB_ACTIONS.md).
+
 Run from the repository root on Windows. The isolated workflow provisions temporary PostgreSQL 18 data, applies migrations and shuts down its cluster.
 
 ~~~powershell
@@ -194,13 +196,13 @@ npm.cmd --prefix frontend run test
 npm.cmd --prefix frontend run build
 ~~~
 
-**Local repeat at `cda68f2` · 156 tests passed** — 119 backend, 20 SDK and 17 React. The frontend production build passed. The categories below overlap and illustrate the suite.
+**Phase 12 local verification · 158 tests passed** — 121 backend, 20 SDK and 17 React. The frontend production build passed. The categories below overlap and illustrate the suite.
 
 | Selected checks | Passing tests included above |
 |---|---:|
 | Unit · MoneyPolicyTest and PaymentPolicyTest | 7 |
-| Integration · PostingIntegrationTest and WalletLocalIntegrationTest | 33 |
-| Concurrency · distributed ConcurrentTransferIntegrationTest alone | 2 |
+| Integration · PostingIntegrationTest and WalletLocalIntegrationTest | 34 |
+| Concurrency · distributed ConcurrentTransferIntegrationTest alone | 3 |
 | Architecture · backend and SDK | 6 + 1 |
 | Webhooks · WebhookIntegrationTest alone | 13 |
 | SDK · live HTTP subset | 6 |
@@ -208,19 +210,19 @@ npm.cmd --prefix frontend run build
 
 | JaCoCo scope | Lines | Line coverage | Branches |
 |---|---:|---:|---:|
-| **Backend aggregate** | **1,103/1,157** | **95.33%** | **533/600 (88.83%)** |
-| Local backend | 846/871 | 97.13% | 405/458 |
+| **Backend aggregate** | **1,103/1,157** | **95.33%** | **538/600 (89.67%)** |
+| Local backend | 846/871 | 97.13% | 406/458 |
 | ↳ Webhook package within local backend | 228/234 | 97.44% | included above |
 | Gateway | 17/18 | 94.44% | 2/2 |
 | Authentication | 53/59 | 89.83% | 22/22 |
 | User | 13/18 | 72.22% | 2/2 |
-| Wallet | 100/102 | 98.04% | 61/74 |
+| Wallet | 100/102 | 98.04% | 65/74 |
 | Payment | 51/56 | 91.07% | 31/32 |
 | Ledger | 14/19 | 73.68% | 4/4 |
 | Notification | 9/14 | 64.29% | 6/6 |
 | SDK, separate | 176/185 | 95.14% | 94/130 |
 
-The first Phase 10 run covered 538/600 branches (89.67%). The table uses the repeat run. Line coverage held steady. See [why branch counts vary](docs/CONCURRENCY.md#reproducing-the-branch-count-variation).
+The gate also passed three separate Spring consumer checks. Two deterministic regression tests now exercise the [previously variable branches](docs/CONCURRENCY.md#reproducing-the-branch-count-variation).
 
 Open `backend/coverage-report/target/site/jacoco-aggregate/index.html` and `payment-sdk-java/target/site/jacoco/index.html` after verification. [Testing workflow](docs/TESTING.md) · [Strategy](docs/TEST_STRATEGY.md)
 
@@ -252,8 +254,8 @@ See [priorities and open work](ROADMAP.md) and the [changelog](CHANGELOG.md).
 | Stage | Scope |
 |---|---|
 | Complete | Simulated checkout, ledger, SDK, signed callbacks, isolated verification, local benchmarks and Windows onboarding and system design guides |
-| In review | Contribution guidelines, issue forms and maintenance workflows |
-| Planned | Deterministic branch tests, SDK CI and distributed integration verification |
+| In review | Manual verification workflows and quality gates |
+| Planned | Hosted validation and distributed integration verification |
 | Possible extensions | Cross-browser automation, multi-JVM recovery and sustained lock-contention measurements |
 
 The shared database and process-local profile cache constrain scale-out. Direct service security, operational hardening and longer failure drills remain open. Use synthetic data only. This educational system provides no banking certification or compliance guarantee.

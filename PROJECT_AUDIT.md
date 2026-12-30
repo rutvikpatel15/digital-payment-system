@@ -95,3 +95,10 @@ Both isolated runs passed. The four changing distributed wallet branch outcomes 
 The existing CI runs backend and frontend checks. Standalone SDK verification remains a local responsibility. Retained the MIT license and attribution, editor settings, ignore rules and current dependency versions. Reviewed 11 Maven manifests, the frontend lockfile, GitHub Actions, eight Dockerfiles and Compose for update coverage. The owner rule uses the verified personal repository owner. Hosted behavior and private reporting settings require maintainer confirmation after merge.
 
 The [readiness assessment](docs/OPEN_SOURCE_READINESS.md) distinguishes local verification from adoption evidence. The prior portfolio URL returned HTTP 404 and was removed from the README pending a verified replacement. External participation, production deployments and program selection remain unverified.
+
+
+## Phase 12 — Verification boundary
+
+The previous workflow subscribed to push and pull request events and omitted standalone SDK verification. The replacement workflows accept only manual dispatch and check the SHA before checkout. The [local gate](docs/QUALITY_GATES.md) cannot trigger Actions. The separate operator helper checks synchronization twice. Tested blocked and successful dispatch paths with mocks and a real dirty-tree refusal. A SHA input alone cannot attest to local testing by a user who dispatches directly from GitHub.
+
+The Windows PowerShell wrapper now separates Maven stderr from process status and retains the child process handle. An interrupted development run left one temporary cluster, which was identified, stopped and removed. The successful final run cleaned up both isolated fixtures. No persistent database, production application code, coverage exclusions or Dependabot configuration changed. No GitHub-hosted run, deployment or package publication occurred.
