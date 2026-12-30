@@ -57,6 +57,21 @@ class PostingIntegrationTest {
         return id;
     }
 
+    @Test void freshPartialAfterFullReversalCannotPostAnotherTransfer() {
+        UUID id = capture();
+        var first = service.refund(id, sender, BigDecimal.ONE, "first");
+        service.refund(id, sender, null, null);
+        var history = service.history(source, 0, 10, sender);
+        assertThat(history).hasSize(3);
+        assertThat(service.refund(id, sender, BigDecimal.ONE, "first")).isEqualTo(first);
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> service.refund(id, sender, BigDecimal.ONE, "new"))
+                .isInstanceOf(IllegalStateException.class).hasMessage("Payment not refundable");
+        assertThat(repository.refunded(id)).isEqualByComparingTo("10");
+        assertThat(service.history(source, 0, 10, sender)).isEqualTo(history);
+        balances(10);
+    }
+
     @Test void replayAfterFullReversalKeepsOriginalRefundAndPaymentIdentity() {
         UUID id = capture();
         var original = service.refund(id, sender, new BigDecimal("2.00"), "first");
