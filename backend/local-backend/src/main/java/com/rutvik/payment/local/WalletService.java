@@ -110,6 +110,13 @@ public class WalletService {
     var intent = new Movement(request.sourceWallet(),request.destinationWallet(),request.amount());
     processing.lockIntent(intent,key);
     wallet(intent.destination());
+    // Existing callers may use arbitrary non-UUID keys. Keep those off the reservation path.
+    if (key.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")) {
+      db.queryForList("""
+          SELECT source_wallet,destination_wallet,amount FROM payment_schema.checkout_intents
+          WHERE intent_id=?
+          """, UUID.fromString(key)).forEach(saved -> intent.requireSameIntent(PaymentProcessing.movement(saved)));
+    }
     return processing.submit(intent,key);
   }
 
@@ -221,4 +228,73 @@ public class WalletService {
      return payments.close(id, owner(jwt), resolution.approve() ? "APPROVED" : "REJECTED", resolution.decision());
    }
 
+
+  public void deleteBeneficiary(UUID walletId, Jwt jwt) {
+    int removed = db.update("DELETE FROM wallet_schema.beneficiaries WHERE owner_id=? AND wallet_id=?",
+        owner(jwt), walletId);
+    if (removed == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Beneficiary not found");
+  }
+
+  // A browser can recover even when no response reached the device. No token or card data is stored.
+  public List<Map<String,Object>> checkout(UUID source, Jwt jwt) {
+    if (!owner(jwt).equals(wallet(source).get("owner_id"))) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your checkout");
+    }
+    return db.queryForList("""
+        SELECT c.intent_id, c.destination_wallet, c.amount, p.id AS payment_id,
+               coalesce(p.status,'PREPARED') AS status
+        FROM payment_schema.checkout_intents c
+        LEFT JOIN payment_schema.payments p ON p.source_wallet=c.source_wallet
+            AND p.idempotency_key=c.intent_id::text
+        WHERE c.source_wallet=?
+        """, source);
+  }
+
+  @Transactional
+  public Map<String,Object> prepare(PaymentRequest request, UUID key, UUID previous, Jwt jwt) {
+    var movement = new Movement(request.sourceWallet(), request.destinationWallet(), request.amount());
+    processing.lockIntent(movement, key.toString());
+    payments.lockKey("checkout:" + request.sourceWallet());
+    var current = checkout(request.sourceWallet(), jwt);
+    if (!current.isEmpty()) {
+      var saved = current.getFirst();
+      if (key.equals(saved.get("intent_id"))) {
+        movement.requireSameIntent(new Movement(request.sourceWallet(), (UUID)saved.get("destination_wallet"),
+            (BigDecimal)saved.get("amount")));
+        return saved;
+      }
+      if (!saved.get("intent_id").equals(previous) || Set.of("PREPARED","PENDING").contains(saved.get("status"))) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Review the existing checkout");
+      }
+    } else if (previous != null) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Stale checkout");
+    }
+    if (payments.paymentForKey(key.toString()).isPresent()) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Payment key already used");
+    }
+    wallet(request.destinationWallet());
+    db.update("""
+        INSERT INTO payment_schema.checkout_intents(source_wallet,intent_id,destination_wallet,amount)
+        VALUES (?,?,?,?) ON CONFLICT(source_wallet) DO UPDATE SET
+          intent_id=excluded.intent_id,destination_wallet=excluded.destination_wallet,amount=excluded.amount
+        """,request.sourceWallet(),key,request.destinationWallet(),request.amount());
+    return checkout(request.sourceWallet(),jwt).getFirst();
+  }
+
+  // The lock serializes the summary and page with all refund writers.
+  @Transactional
+  public RefundPage refundHistory(UUID id, int page, int size, Jwt jwt) {
+    if (page < 0 || size < 1 || size > 100) throw new IllegalArgumentException("Invalid pagination");
+    paymentGet(id,jwt);
+    var row = payments.lock(id);
+    var amount = (BigDecimal)row.get("amount");
+    var total = payments.refunded(id);
+    var remaining = PaymentState.refundable(row.get("status")) ? amount.subtract(total) : BigDecimal.ZERO;
+    var records = db.queryForList("""
+        SELECT id,payment_id,transfer_id,amount,status,created_at FROM payment_schema.refunds
+        WHERE payment_id=? ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?
+        """, id, size+1, (long)page*size);
+    return new RefundPage(amount,total,remaining,page,size,records.size()>size,
+        records.stream().limit(size).toList());
+  }
 }

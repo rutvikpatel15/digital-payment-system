@@ -165,4 +165,31 @@ public class WalletController {
      return service.resolve(id, resolution, jwt);
    }
 
+
+  public record RefundPage(BigDecimal originalAmount, BigDecimal totalRefunded,
+      BigDecimal remainingRefundable, int page, int size, boolean hasMore, List<Map<String,Object>> refunds) {}
+
+  @GetMapping("/payments/{id}/refunds")
+  public RefundPage refunds(@PathVariable UUID id, @RequestParam(defaultValue="0") int page,
+      @RequestParam(defaultValue="20") int size, @AuthenticationPrincipal Jwt jwt) {
+    return service.refundHistory(id,page,size,jwt);
+  }
+
+  @GetMapping("/wallets/{id}/checkout")
+  public List<Map<String,Object>> checkout(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+    return service.checkout(id,jwt);
+  }
+
+  @PutMapping("/payments/checkout")
+  public Map<String,Object> prepare(@Valid @RequestBody PaymentRequest request,
+      @RequestHeader("Idempotency-Key") UUID key, @RequestParam(required=false) UUID previous,
+      @AuthenticationPrincipal Jwt jwt) {
+    return service.prepare(request,key,previous,jwt);
+  }
+
+  @DeleteMapping("/beneficiaries/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteBeneficiary(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {
+    service.deleteBeneficiary(id,jwt);
+  }
 }

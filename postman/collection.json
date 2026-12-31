@@ -2037,6 +2037,157 @@
           ]
         }
       ]
+    },
+    {
+      "name": "13 Optional checkout and history operations",
+      "item": [
+        {
+          "name": "Recover the current tracked payment for this wallet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}/checkout",
+            "description": "Recover the current tracked payment for this wallet"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reserve a tracked payment before submitting with the same UUID key",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{paymentKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/checkout",
+            "description": "Reserve a tracked payment before submitting with the same UUID key",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceWallet\": \"{{walletId}}\",\n  \"destinationWallet\": \"{{destinationWallet}}\",\n  \"amount\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"paymentKey\",pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read paginated refunds and payment-wide totals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/refunds?page=0&size=20",
+            "description": "Read paginated refunds and payment-wide totals"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove an owned recipient without changing transactions",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/beneficiaries/{{destinationWallet}}",
+            "description": "Remove an owned recipient without changing transactions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(204));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -46,6 +46,64 @@ class PostingIntegrationTest {
         assertThat(service.deposit(source, BigDecimal.TEN, owner.toString(), sender)).isEqualTo(first);
     }
 
+    @Test void competingBrowserIntentsAndLostResponsesCannotDoubleCharge() throws Exception {
+        var request = new PaymentRequest(source, destination, BigDecimal.valueOf(4));
+        var accepted = race(Collections.<Callable<Boolean>>nCopies(4, () -> {
+            try {
+                service.prepare(request, UUID.randomUUID(), null, sender);
+                return true;
+            } catch (org.springframework.web.server.ResponseStatusException conflict) {
+                assertThat(conflict.getStatusCode().value()).isEqualTo(409);
+                return false;
+            }
+        }));
+        assertThat(accepted).containsOnlyOnce(true);
+        var prepared = service.checkout(source, sender).getFirst();
+        assertThat(prepared).containsEntry("status","PREPARED");
+        UUID key = (UUID)prepared.get("intent_id");
+        balances(10);
+        var replies = race(Collections.<Callable<Map<String,Object>>>nCopies(4,
+                () -> service.payment(request,key.toString(),sender)));
+        UUID id = (UUID)replies.getFirst().get("id");
+        assertThat(replies).allSatisfy(r -> assertThat(r.get("id")).isEqualTo(id));
+        assertThat(service.prepare(request,key,null,sender)).containsEntry("payment_id",id);
+        assertThatThrownBy(() -> service.prepare(request,UUID.randomUUID(),key,sender))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        service.settle(id);
+        assertThat(service.checkout(source,sender).getFirst()).containsEntry("status","COMPLETED");
+        assertThat(service.payment(request,key.toString(),sender)).containsEntry("id",id);
+        assertThat(service.history(source,0,10,sender)).hasSize(1);
+        balances(6);
+        assertThatThrownBy(() -> service.prepare(request,UUID.randomUUID(),null,sender))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        assertThat(service.prepare(request,UUID.randomUUID(),key,sender)).containsEntry("status","PREPARED");
+    }
+
+    @Test void refundTotalsSpanPagesAndDeletingContactsLeavesBooksIntact() {
+        service.save(destination,"Recipient",sender);
+        UUID id=capture();
+        service.refund(id,sender,new BigDecimal("2.15"),"first");
+        service.refund(id,sender,new BigDecimal("3.45"),"second");
+        service.refund(id,sender,new BigDecimal("2.15"),"first");
+        var page=service.refundHistory(id,0,1,sender);
+        assertThat(page.originalAmount()).isEqualByComparingTo("10");
+        assertThat(page.totalRefunded()).isEqualByComparingTo("5.60");
+        assertThat(page.remainingRefundable()).isEqualByComparingTo("4.40");
+        assertThat(page.hasMore()).isTrue();
+        var next=service.refundHistory(id,1,1,sender);
+        assertThat(next.hasMore()).isFalse();
+        assertThat(next.refunds().getFirst()).containsKeys("created_at","status","transfer_id");
+        assertThat(next.refunds().getFirst().get("id")).isNotEqualTo(page.refunds().getFirst().get("id"));
+        service.refund(id,sender,null,null);
+        service.deleteBeneficiary(destination,sender);
+        assertThat(service.saved(sender)).isEmpty();
+        var full=service.refundHistory(id,0,20,sender);
+        assertThat(full.refunds()).hasSize(3);
+        assertThat(full.remainingRefundable()).isEqualByComparingTo("0");
+        assertThat(service.history(source,0,10,sender)).hasSize(4);
+        balances(10);
+    }
+
     private UUID submit(int amount) {
         return (UUID)service.payment(new PaymentRequest(source, destination, BigDecimal.valueOf(amount)),
                 "payment-test-" + owner, sender).get("id");
@@ -300,11 +358,16 @@ class PostingIntegrationTest {
 
     @Test void interruptedWorkerRollsBackAndRedeliveryCannotDoubleDebit() throws Exception {
         UUID id = submit(10);
+        // Older synthetic jobs can otherwise fill the worker's entire bounded batch.
+        assertThat(db.update("""
+                UPDATE transaction_schema.outbox_events SET available_at=now()-interval '7 days'
+                WHERE event_key=? AND topic='payment.request' AND status='PENDING'
+                """,id.toString())).isOne();
         var worker = new CompletableFuture<Thread>();
         doAnswer(call -> {
             call.callRealMethod();
             worker.complete(Thread.currentThread());
-            try { Thread.sleep(java.time.Duration.ofSeconds(15)); }
+            try { new CountDownLatch(1).await(15, TimeUnit.SECONDS); }
             catch (InterruptedException interrupted) {
                 throw new IllegalStateException("Interrupted during posting", interrupted);
             }

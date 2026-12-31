@@ -56,9 +56,10 @@ class ApiDocumentation {
                     switch(p.getName()){
                         case "page" -> p.description("Zero-based page number").example(0);
                         case "size" -> p.description("Page size from 1 to 100").example(20);
+                        case "previous" -> p.description("Current checkout UUID. Required when replacing a terminal checkout.");
                         case "amount" -> p.example(3);
                         case "Idempotency-Key" -> p.description("Use one nonblank key per intent. Reuse only for an identical retry. "
-                            +(path.endsWith("refund")?"Required with amount.":"")).example("demo-order-001");
+                            +(path.endsWith("refund")?"Required with amount.":"")).example(path.endsWith("checkout") ? "33333333-3333-4333-8333-333333333333" : "demo-order-001");
                     }
                 }
                 if(op.getRequestBody()!=null) example(op.getRequestBody().getContent(),entry.get("request"),mapper);

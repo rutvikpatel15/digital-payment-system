@@ -109,6 +109,15 @@ class WalletLocalIntegrationTest {
     assertThat(resolved.required("status").asText()).isEqualTo("APPROVED");
     assertThat(wallets.paymentGet(id,jwt(a))).containsEntry("status","REFUNDED");
     assertThat(wallets.get(source,jwt(a))).containsEntry("balance",new BigDecimal("10.00"));
+    var failed=(UUID)wallets.payment(new WalletController.PaymentRequest(source,dest,new BigDecimal("11")),
+        "declined-"+a,jwt(a)).get("id");
+    assertThat(settlement.settle(failed)).isEqualTo("payment.failed");
+    assertThat(call(auth,"/admin/overview",null,200).required("failed").asLong()).isPositive();
+    assertThat(call(auth,"/payments/"+failed,null,200).required("status").asText()).isEqualTo("FAILED");
+    assertThat(call(auth,"/admin/refunds",null,200).toString()).contains(refund.get("id").toString());
+    db.update("INSERT INTO transaction_schema.outbox_events(id,topic,event_key,payload,status,retry_count) VALUES (?, 'qa.dead', ?, '{}'::jsonb, 'DEAD_LETTER',6)",
+        UUID.randomUUID(),a.toString());
+    assertThat(call(auth,"/admin/queue",null,200).toString()).contains("DEAD_LETTER");
     assertThat(wallets.export(source,jwt(a))).contains("10.00");
     assertThat(wallets.payments(source,0,1,jwt(a))).hasSize(1);
     assertThat(wallets.history(source,0,10,jwt(a))).hasSize(3);
@@ -158,6 +167,41 @@ class WalletLocalIntegrationTest {
 
   @Autowired JdbcTemplate db;
   @Autowired WalletController wallets;
+  @Test @Transactional
+  void browserCheckoutAndPrivateFinancialResources() throws Exception {
+    String first="Bearer "+call(null,"/auth/register",Map.of("email",UUID.randomUUID()+"@example.test",
+        "password",UUID.randomUUID().toString()),200).required("accessToken").asText();
+    String other="Bearer "+call(null,"/auth/register",Map.of("email",UUID.randomUUID()+"@example.test",
+        "password",UUID.randomUUID().toString()),200).required("accessToken").asText();
+    String source=call(first,"/wallets?ownerId="+call(first,"/auth/me",null,200).required("id").asText(),
+        Map.of(),200).required("id").asText();
+    String dest=call(other,"/wallets?ownerId="+call(other,"/auth/me",null,200).required("id").asText(),
+        Map.of(),200).required("id").asText();
+    call(first,"/beneficiaries?walletId="+dest+"&nickname=River",Map.of(),200);
+    String checkout="/wallets/"+source+"/checkout";
+    call(other,checkout,null,403);
+    assertThat(call(first,checkout,null,200).size()).isZero();
+    String key=UUID.randomUUID().toString();
+    String body=json.writeValueAsString(Map.of("sourceWallet",source,"destinationWallet",dest,"amount",10));
+    mvc.perform(put("/api/v1/payments/checkout").header("Authorization",first)
+        .header("Idempotency-Key",key).contentType("application/json").content(body)).andExpect(status().isOk());
+    assertThat(call(first,checkout,null,200).get(0).required("intent_id").asText()).isEqualTo(key);
+    mvc.perform(post("/api/v1/payments").header("Authorization",first)
+        .header("Idempotency-Key",key).contentType("application/json").content(body)).andExpect(status().isAccepted());
+    var id=call(first,checkout,null,200).get(0).required("payment_id").asText();
+    assertThat(settlement.settle(UUID.fromString(id))).isEqualTo("payment.failed");
+    String refunds="/payments/"+id+"/refunds";
+    call(other,refunds,null,403);
+    call(first,refunds+"?size=101",null,400);
+    assertThat(call(first,refunds,null,200).required("remainingRefundable").decimalValue()).isZero();
+    mvc.perform(delete("/api/v1/beneficiaries/"+dest).header("Authorization",other)).andExpect(status().isNotFound());
+    assertThat(call(first,"/beneficiaries",null,200).size()).isOne();
+    mvc.perform(delete("/api/v1/beneficiaries/"+dest).header("Authorization",first)).andExpect(status().isNoContent());
+    assertThat(call(first,"/beneficiaries",null,200).size()).isZero();
+    for(String path:List.of("accounts","queue","reconciliation","overview","refunds","disputes","analytics"))
+      call(first,"/admin/"+path,null,403);
+  }
+
   private Jwt jwt(UUID user){return Jwt.withTokenValue("synthetic").header("alg","none").subject(user.toString()).claim("role","CUSTOMER").build();}
   private UUID user(){
     UUID id=UUID.randomUUID();
