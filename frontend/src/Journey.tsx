@@ -116,7 +116,17 @@ export function Beneficiary({
   );
 }
 
+export type Checkout = {
+  intent_id: string;
+  destination_wallet: string;
+  amount: string;
+  payment_id: string | null;
+  status: string;
+};
 export function Send({
+  recovery,
+  previous,
+  checked,
   wallet,
   saved,
   initial,
@@ -125,15 +135,18 @@ export function Send({
   wallet: Wallet;
   saved: Contact[];
   initial?: string;
+  previous?: string;
+  checked: boolean;
+  recovery?: Checkout;
   close: () => void;
 }) {
-  const [target, set] = useState(initial ?? ''),
-    [amount, change] = useState(''),
-    [step, go] = useState(initial ? 1 : 0);
-  const [id, posted] = useState(''),
+  const [target, set] = useState(recovery?.destination_wallet ?? initial ?? ''),
+    [amount, change] = useState(recovery ? String(recovery.amount) : ''),
+    [step, go] = useState(recovery ? (recovery.payment_id ? 4 : 3) : initial ? 1 : 0);
+  const [id, posted] = useState(recovery?.payment_id ?? ''),
     [direct, instant] = useState(false),
-    [uncertain, unknown] = useState(false);
-  const intent = useRef(key()),
+    [uncertain, unknown] = useState(!!recovery);
+  const intent = useRef(recovery?.intent_id ?? key()),
     t = useTask();
   const dest = target.trim().toLowerCase(),
     nickname = saved.find((b) => b.wallet_id === dest)?.nickname;
@@ -166,6 +179,21 @@ export function Send({
     }
     void t.run(async () => {
       try {
+        if (!direct) {
+          if (!checked) return t.fail('Check the last payment before confirming.');
+          const prepared = await api.put<Checkout>(
+            '/payments/checkout',
+            { sourceWallet: wallet.id, destinationWallet: dest, amount },
+            { params: { previous }, headers: { 'Idempotency-Key': intent.current } },
+          );
+          if (prepared.data.intent_id !== intent.current) throw Error('Unexpected checkout identity');
+          if (prepared.data.payment_id) {
+            posted(prepared.data.payment_id);
+            go(4);
+            void refresh();
+            return;
+          }
+        }
         const result = await api.post(
           direct ? '/wallets/transfers' : '/payments',
           { sourceWallet: wallet.id, destinationWallet: dest, amount },
@@ -179,6 +207,11 @@ export function Send({
       } catch (error) {
         const code = (error as { response?: { status: number } }).response?.status;
         if (!code || code >= 500 || code === 408) unknown(true);
+        if (!direct) {
+          void refresh();
+          if (code === 409)
+            return t.fail('Another checkout exists. Close and review the latest tracked payment.');
+        }
         throw error;
       }
     });
@@ -271,7 +304,7 @@ export function Send({
                   {step === 3 && (
                     <p>
                       {uncertain
-                        ? 'Response uncertain. Retry this exact request with the same key before closing.'
+                        ? 'Check the recipient and retry this exact request. A recorded payment will be looked up first.'
                         : 'Check the recipient and amount. Confirm to submit once.'}
                     </p>
                   )}

@@ -14,7 +14,16 @@ export const api = axios.create({
       if (typeof raw !== 'string' || !raw) return raw;
       // Modern engines expose the original JSON numeral. Keep decimal text for financial values.
       return JSON.parse(raw, (key: string, value: unknown, context?: { source?: string }) =>
-        typeof value === 'number' && ['amount', 'balance', 'volume', 'ledgerBalance'].includes(key)
+        typeof value === 'number' &&
+        [
+          'amount',
+          'balance',
+          'volume',
+          'ledgerBalance',
+          'originalAmount',
+          'totalRefunded',
+          'remainingRefundable',
+        ].includes(key)
           ? (context?.source ?? String(value))
           : value,
       );

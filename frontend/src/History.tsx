@@ -261,6 +261,17 @@ function PaymentAction({
   const [part, set] = useState(''),
     [intent, renew] = useState(key),
     t = useTask();
+  const [page, go] = useState(0);
+  const history = useData<{
+    totalRefunded: string;
+    remainingRefundable: string;
+    hasMore: boolean;
+    refunds: (RefundReceipt & { created_at: string })[];
+  }>(
+    '/payments/' + p.id + '/refunds?page=' + page + '&size=5',
+    kind === 'Refund' || kind === 'Payment details',
+  );
+  const summary = history.data;
   const refund = kind === 'Refund',
     reason = kind === 'Dispute';
   return (
@@ -276,16 +287,40 @@ function PaymentAction({
         {p.destination_wallet && <p>Recipient · {p.destination_wallet}</p>}
         {p.transfer_id && <p>Transfer · {p.transfer_id}</p>}
       </div>
+      {(refund || kind === 'Payment details') && (
+        <>
+          <State query={history} />
+          {summary && (
+            <section aria-label="Refund history">
+              <p>
+                Previously refunded {money(summary.totalRefunded)} · Remaining refundable{' '}
+                {money(summary.remainingRefundable)}
+              </p>
+              {summary.refunds.map((r) => (
+                <div className="line wrap" key={r.id}>
+                  <b>{money(r.amount)}</b>
+                  <Status value={r.status} />
+                  <small>
+                    {date(r.created_at)} · {r.id}
+                  </small>
+                </div>
+              ))}
+              {(page > 0 || summary.hasMore) && <Pages page={page} set={go} more={summary.hasMore} />}
+            </section>
+          )}
+        </>
+      )}
       {kind !== 'Payment details' && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             const amount = part.trim();
+            if (refund && !summary) return t.fail('Wait for the refund balance.');
             if (refund && amount) {
-              const error = amountError(amount, p.amount);
+              const error = amountError(amount, summary?.remainingRefundable ?? p.amount);
               if (error)
                 return t.fail(
-                  error.startsWith('Insufficient') ? 'Amount exceeds original payment.' : error,
+                  error.startsWith('Insufficient') ? 'Amount exceeds the refundable balance.' : error,
                 );
             }
             if (reason && !amount) return t.fail('Describe the problem.');
@@ -307,11 +342,6 @@ function PaymentAction({
         >
           {refund ? (
             <>
-              <p>
-                {p.status === 'COMPLETED'
-                  ? 'Previously refunded: ₹0.00 · Remaining: ' + money(p.amount)
-                  : 'This payment has partial refunds. The server verifies the outstanding amount.'}
-              </p>
               <label>
                 Refund amount in INR
                 <input

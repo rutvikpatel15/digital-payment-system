@@ -5,6 +5,8 @@ import type { User } from './AuthPanel';
 import {
   api,
   Copy,
+  Modal,
+  Status,
   ErrorText,
   Icon,
   money,
@@ -17,7 +19,7 @@ import {
   type Wallet,
   type Contact,
 } from './ui';
-import { Deposit, Beneficiary, Send } from './Journey';
+import { Deposit, Beneficiary, Send, type Checkout } from './Journey';
 import { Statement, Payments } from './History';
 const Hooks = lazy(() => import('./Webhooks'));
 const Operations = lazy(() => import('./Admin'));
@@ -160,6 +162,10 @@ function WalletArea({ user, view }: { user: User; view: string }) {
     queryFn: async () =>
       (await api.post<Wallet>('/wallets', null, { params: { ownerId: user.id } })).data,
   });
+  const checkout = useData<Checkout[]>('/wallets/' + wallet.data?.id + '/checkout', !!wallet.data, true);
+  const latest = checkout.data?.[0];
+  const [snapshot, remember] = useState<Checkout>();
+  const removal = useTask();
   const saved = useData<Contact[]>('/beneficiaries');
   const [mode, set] = useState(''),
     [contact, select] = useState<Contact>(),
@@ -180,10 +186,15 @@ function WalletArea({ user, view }: { user: User; view: string }) {
     id = w.id,
     contacts = saved.data ?? [];
   const choose = (next: string, c?: Contact) => {
+    remember(latest);
+    removal.fail('');
     select(c);
     set(next);
   };
-  const close = () => set('');
+  const close = () => {
+    set('');
+    void checkout.refetch();
+  };
   const all = view === 'contacts';
   const filtered = contacts.filter((c) =>
     (c.nickname + ' ' + c.wallet_id).toLowerCase().includes(q.toLowerCase()),
@@ -215,7 +226,12 @@ function WalletArea({ user, view }: { user: User; view: string }) {
               <b>{c.nickname}</b>
               {all && <small>{c.wallet_id}</small>}
             </button>
-            {all && <button onClick={() => choose('save', c)}>Rename</button>}
+            {all && (
+              <div className="actions">
+                <button onClick={() => choose('save', c)}>Rename</button>
+                <button onClick={() => choose('delete', c)}>Delete</button>
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -225,6 +241,25 @@ function WalletArea({ user, view }: { user: User; view: string }) {
   const hero = <Balance wallet={w} send={() => choose('send')} deposit={() => choose('deposit')} />;
   return (
     <>
+      {checkout.isError && (
+        <p role="alert">
+          Cannot check recent payments.{' '}
+          <button onClick={() => checkout.refetch()}>Retry checkout</button>
+        </p>
+      )}
+      {latest && (
+        <article className="between">
+          <div>
+            <b>Latest tracked payment · {money(latest.amount)}</b> <Status value={latest.status} />
+            <small>
+              To {latest.destination_wallet} · {latest.payment_id ?? 'Awaiting submission'}
+            </small>
+          </div>
+          <button onClick={() => choose('recover')}>
+            {latest.payment_id ? 'Check payment status' : 'Recover payment'}
+          </button>
+        </article>
+      )}
       {wallet.isError && (
         <p role="alert">
           Balance may be outdated. <button onClick={() => wallet.refetch()}>Refresh</button>
@@ -266,8 +301,40 @@ function WalletArea({ user, view }: { user: User; view: string }) {
         </>
       )}
       {mode === 'deposit' && <Deposit wallet={w} close={close} />}
-      {mode === 'send' && (
-        <Send wallet={w} initial={contact?.wallet_id} saved={contacts} close={close} />
+      {(mode === 'send' || mode === 'recover') && (
+        <Send
+          wallet={w}
+          initial={contact?.wallet_id}
+          saved={contacts}
+          close={close}
+          previous={snapshot?.intent_id}
+          recovery={mode === 'recover' ? snapshot : undefined}
+          checked={checkout.isSuccess}
+        />
+      )}
+      {mode === 'delete' && contact && (
+        <Modal title="Delete beneficiary" close={close} busy={removal.busy}>
+          <p>
+            Remove {contact.nickname} ({contact.wallet_id}) from saved recipients? Transaction history
+            stays intact.
+          </p>
+          <ErrorText text={removal.error} />
+          <button disabled={removal.busy} onClick={close}>
+            Keep beneficiary
+          </button>
+          <button
+            disabled={removal.busy}
+            onClick={() =>
+              removal.run(async () => {
+                await api.delete('/beneficiaries/' + contact.wallet_id);
+                await saved.refetch();
+                close();
+              })
+            }
+          >
+            Confirm deletion
+          </button>
+        </Modal>
       )}
       {mode === 'save' && <Beneficiary wallet={w} edit={contact} close={close} />}
     </>
