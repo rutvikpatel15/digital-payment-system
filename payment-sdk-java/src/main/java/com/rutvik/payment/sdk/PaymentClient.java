@@ -61,6 +61,14 @@ public final class PaymentClient implements AutoCloseable {
                          @JsonProperty("transfer_id") UUID transferId, BigDecimal amount,
                          String status, @JsonProperty("created_at") String createdAt) {}
 
+    /** A consistent page of successful reversals with totals across all pages. */
+    public record RefundPage(BigDecimal originalAmount, BigDecimal totalRefunded, BigDecimal remainingRefundable,
+                             int page, int size, boolean hasMore, List<Refund> refunds) {}
+
+    public RefundPage refunds(UUID id, int page, int size) {
+        return get(path(id) + "/refunds?" + page(page, size), RefundPage.class);
+    }
+
     /** Signed ledger amount for the queried wallet. */
     public record Transaction(@JsonProperty("operation_id") UUID operationId,
                               @JsonProperty("created_at") String createdAt, BigDecimal amount) {}

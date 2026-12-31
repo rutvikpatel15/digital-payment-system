@@ -19,3 +19,9 @@ The example sets a three-second connection timeout, ten-second request timeout a
 For single operations use [LocalExample](../payment-sdk-java/src/test/java/com/rutvik/payment/sdk/LocalExample.java) from the SDK directory with the same classpath and DEMO_ORIGIN. Supply DEMO_ACCESS_TOKEN or DEMO_EMAIL and DEMO_PASSWORD in the process environment. For cancellation set DEMO_PAYMENT to a pending ID and run `java -cp $cp com.rutvik.payment.sdk.LocalExample cancel`. A 409 can indicate settlement won. Read status before considering a refund.
 
 The [live tests](../payment-sdk-java/src/test/java/com/rutvik/payment/sdk/LivePaymentTest.java) register and rotate webhook subscriptions. [LocalWebhookReceiver](../payment-sdk-java/src/test/java/com/rutvik/payment/sdk/LocalWebhookReceiver.java) verifies raw bytes, Webhook-Timestamp and Webhook-Signature and deduplicates event IDs. Keep the returned subscription secret private. Run the full [isolated workflow](TESTING.md) to exercise the example and signed receiver. Standalone Maven verify skips the live cases.
+
+## Customer refund history
+
+With a signed-in PaymentClient and a payment UUID, read `var history = client.refunds(paymentId, 0, 20);`. Inspect `history.totalRefunded()` and `history.remainingRefundable()` as BigDecimal. Iterate `history.refunds()` and advance the zero-based page while `history.hasMore()`. Each page includes payment-wide totals. Never add the totals from separate pages together.
+
+Payment submission remains backward compatible. Keep the business order key durable across client restarts and reuse it with the identical movement. Browser checkout reservation is an optional [HTTP operation](API_GUIDE.md). The SDK does not store browser checkout state.

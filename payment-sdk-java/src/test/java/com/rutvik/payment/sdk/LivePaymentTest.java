@@ -185,6 +185,11 @@ class LivePaymentTest {
                 assertEquals("PARTIALLY_REFUNDED", client.payment(payment.id()).status());
                 assertEquals(new BigDecimal("6.75"), client.refund(payment.id()).amount());
                 assertEquals("REFUNDED", client.payment(payment.id()).status());
+                var page = client.refunds(payment.id(),0,1);
+                assertEquals(0, page.totalRefunded().compareTo(BigDecimal.TEN));
+                assertEquals(0, page.remainingRefundable().signum());
+                assertTrue(page.hasMore());
+                assertEquals(partial.id(),client.refunds(payment.id(),1,1).refunds().getFirst().id());
                 assertEquals(new BigDecimal("19.00"), client.wallet(source).balance());
                 var today = LocalDate.now();
                 assertEquals(5, client.transactions(source, "", today.minusDays(1), today.plusDays(1), 0).size());
