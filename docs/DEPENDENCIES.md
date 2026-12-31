@@ -50,3 +50,23 @@ The [configuration](../.github/dependabot.yml) keeps grouped updates separate fr
 6. [#2](https://github.com/rutvikpatel15/digital-payment-system/pull/2) includes PostgreSQL 19 and optional service upgrades. Split and test independently of the PostgreSQL 18 baseline.
 
 See [third-party attribution](THIRD_PARTY_NOTICES.md) before considering redistribution.
+
+## Phase 15B maintenance review
+
+The 11 matched coordinates below map to 16 distinct GitHub advisories from the Phase 15A scan. The [Maven Central repository](https://repo.maven.apache.org/maven2/) version metadata for Boot 3.5, Framework 6.2, Security 6.5, Cloud Context 4.3, Reactor 3.7 and Kafka 3.9 showed no newer public patch on those lines. Retain the tested BOM for now. A newer platform line needs a separate compatibility run. This is neither a support guarantee nor a finding dismissal.
+
+| Matched module | Published advisories | Review before deployment |
+| --- | --- | --- |
+| spring-boot-autoconfigure 3.5.16 | [GHSA-qrf8-rpgm-gx6r](https://github.com/advisories/GHSA-qrf8-rpgm-gx6r) | Review trailing slash matching in security rules |
+| spring-boot-actuator-autoconfigure 3.5.16 | [GHSA-qrf8-rpgm-gx6r](https://github.com/advisories/GHSA-qrf8-rpgm-gx6r) | Review actuator path matching separately |
+| spring-beans 6.2.19 | [GHSA-96vf-qc2m-7q49](https://github.com/advisories/GHSA-96vf-qc2m-7q49) | Bound collection binding where accepting form data |
+| spring-security-web 6.5.11 | [GHSA-jvvm-h938-83p5](https://github.com/advisories/GHSA-jvvm-h938-83p5), [GHSA-vj7f-9q44-g5xv](https://github.com/advisories/GHSA-vj7f-9q44-g5xv) | Check expression request matchers and comparison sites |
+| spring-web 6.2.19 | [GHSA-53cv-4frm-9p27](https://github.com/advisories/GHSA-53cv-4frm-9p27), [GHSA-549f-4rpc-3rw9](https://github.com/advisories/GHSA-549f-4rpc-3rw9) | Review reactive Jetty cookies and escaped errors |
+| spring-cloud-context 4.3.3 | [GHSA-9w5v-hq8q-c6h7](https://github.com/advisories/GHSA-9w5v-hq8q-c6h7) | Keep writable environment endpoints disabled |
+| spring-webflux 6.2.19 | [GHSA-9qf2-26p9-2q2q](https://github.com/advisories/GHSA-9qf2-26p9-2q2q), [GHSA-j9f9-w8pj-32f8](https://github.com/advisories/GHSA-j9f9-w8pj-32f8), [GHSA-vw3r-pj6g-mjg8](https://github.com/advisories/GHSA-vw3r-pj6g-mjg8) | Inspect functional predicates, SSE and WebSocket handling in the gateway |
+| reactor-core 3.7.19 | [GHSA-5jp2-w3vg-5w3x](https://github.com/advisories/GHSA-5jp2-w3vg-5w3x), [GHSA-p9xf-3946-vr35](https://github.com/advisories/GHSA-p9xf-3946-vr35) | Check timed buffers and windows with fair backpressure |
+| spring-security-core 6.5.11 | [GHSA-vj7f-9q44-g5xv](https://github.com/advisories/GHSA-vj7f-9q44-g5xv) | Review authentication comparisons |
+| spring-webmvc 6.2.19 | [GHSA-cqhh-73qg-8434](https://github.com/advisories/GHSA-cqhh-73qg-8434), [GHSA-j9f9-w8pj-32f8](https://github.com/advisories/GHSA-j9f9-w8pj-32f8), [GHSA-pc63-qcmh-9cmg](https://github.com/advisories/GHSA-pc63-qcmh-9cmg) | Review functional SSE, fragment rendering and XSLT views |
+| kafka-clients 3.9.2 | [GHSA-7xcv-9qfj-9q57](https://github.com/advisories/GHSA-7xcv-9qfj-9q57), [GHSA-ppj6-m59w-vr92](https://github.com/advisories/GHSA-ppj6-m59w-vr92) | Review protocol allocation exposure before enabling distributed Kafka use |
+
+The read-only GitHub pull list still showed #2 through #7 open. Follow the review order above. Only the Jackson part of #4 is already covered by the SDK POM. Rebase and check each remaining diff before deciding.

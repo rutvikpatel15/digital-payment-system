@@ -31,3 +31,7 @@ Use isolated verification and loopback mock receivers. Avoid untrusted changes w
 The local backend keeps the latest tracked payment intent with its owning wallet. Treat recipient identifiers, amounts, checkout keys, API headers and response bodies as sensitive diagnostic data. Do not copy them into issue reports, analytics or browser storage. Reauthenticate under the same account to recover. Always check the recorded payment before authorizing another submission.
 
 Review [current dependency findings](docs/DEPENDENCIES.md) before distribution. The remaining Java advisory matches require assessment. npm audit results do not cover Maven packages. The optional OSV check transmits dependency coordinates to a public service. Review its scope before using it with private forks.
+
+### Reporting checkout races
+
+Record the affected operation, HTTP status and relative ordering of requests. Redact wallet IDs, checkout keys and authorization headers. Use only a disposable database and synthetic users. For the relevant invariants see [checkout recovery](docs/API_GUIDE.md). The [dependency review](docs/DEPENDENCIES.md) lists unresolved advisory matches.
