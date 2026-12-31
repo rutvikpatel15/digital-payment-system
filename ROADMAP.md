@@ -40,3 +40,7 @@ Evaluate multi-host worker recovery, replica consistency, partitioning and failu
 ## Help wanted
 
 First contributions can verify a setup step, add a focused test or improve an accessible label. Discuss new infrastructure and public contract changes before investing in implementation. See [how to contribute](CONTRIBUTING.md).
+
+## Checkout follow-up
+
+Explicit retirement of unsubmitted checkouts and Edge restart, competing-tab and local webhook checks are implemented. Remaining work includes cross-engine browser automation, natural token expiry checks, durable merchant retry examples and independent Linux and macOS setup runs. See [contributor tasks](docs/CONTRIBUTOR_TASKS.md).

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Checkout safety and onboarding
+
+- Added explicit retirement of prepared checkouts, with V8 retired keys protecting against delayed payment submissions. Accepted payments cannot be retired.
+- Extended the packaged Java checkout example with paginated refund checks and reconciliation. Documented the Windows demo, first contribution and dependency review.
+
 ### Security maintenance and reliability
 
 - Updated the Vitest and jsdom tooling, removed unused react-hook-form and refreshed managed JVM dependencies. See [the advisory review](docs/DEPENDENCIES.md).

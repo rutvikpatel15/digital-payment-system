@@ -1,6 +1,6 @@
 # Digital Payment System
 
-**Trace a payment from a Java client to two ledger entries and a signed webhook.** This open-source platform uses simulated INR balances so you can test retries, concurrent transfers and refunds without moving real money.
+**Trace a payment from a Java client to two ledger entries and a signed webhook.** This open-source payment simulation and reference implementation uses simulated INR balances so you can test retries, concurrent transfers and refunds without moving real money.
 
 ![Java 21](https://img.shields.io/badge/Java-21-31506e)
 ![Spring Boot 3.5.16](https://img.shields.io/badge/Spring_Boot-3.5.16-39752c)
@@ -9,7 +9,7 @@
 ![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178c6)
 ![Maven 3.9](https://img.shields.io/badge/Maven-3.9-96264a)
 [![MIT license](https://img.shields.io/badge/License-MIT-555)](LICENSE)
-[![Local JaCoCo line coverage snapshot 95.35 percent](https://img.shields.io/badge/local_JaCoCo_snapshot-95.35%25-387641)](#testing)
+[![Local JaCoCo line coverage snapshot 95.41 percent](https://img.shields.io/badge/local_JaCoCo_snapshot-95.41%25-387641)](#testing)
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Features](#features) · [Java SDK](#java-sdk) · [API documentation](#api-documentation) · [Testing](#testing) · [Performance](#performance) · [Contributing](#contributing) · [Roadmap](#roadmap)
 
@@ -22,6 +22,8 @@ A checkout can time out after the server has accepted it. Should the client subm
 [Release rehearsal](docs/RELEASE.md) · [SDK quick start](docs/SDK_QUICKSTART.md) · [Screen gallery](docs/GALLERY.md) · [Developer documentation](docs/README.md) · [CI workflow](.github/workflows/ci.yml) · [Security](SECURITY.md)
 
 ## Quick start
+
+You can [run a disposable payment](QUICK_START.md), [integrate the Java SDK](docs/SDK_QUICKSTART.md) or [pick a first contribution](docs/CONTRIBUTOR_TASKS.md).
 
 On Windows, install Git, JDK 21, Maven 3.9.x, PostgreSQL 18 including server tools, Node.js 24 and npm. Set `JAVA_HOME` to the JDK. Use Windows PowerShell 5.1. The disposable demo needs no personal `.env`, existing database, Docker, Kafka or Redis.
 
@@ -198,22 +200,22 @@ npm.cmd --prefix frontend run test
 npm.cmd --prefix frontend run build
 ~~~
 
-**Phase 15A local verification · 186 tests passed** — 124 backend, 20 SDK and 42 React. Frontend line coverage reached 86.11% with Vitest 4. See [checkout recovery and refund history](docs/API_GUIDE.md) and [open dependency findings](docs/DEPENDENCIES.md). The frontend production build passed. The categories below overlap and illustrate the suite.
+**Phase 15B local verification · 188 tests passed** — 125 backend, 20 SDK and 43 React. Frontend line coverage reached 85.92% with Vitest 4. See [checkout recovery and refund history](docs/API_GUIDE.md) and [open dependency findings](docs/DEPENDENCIES.md). The frontend production build passed. The categories below overlap and illustrate the suite.
 
 | Selected checks | Passing tests included above |
 |---|---:|
 | Unit · MoneyPolicyTest and PaymentPolicyTest | 7 |
-| Integration · PostingIntegrationTest and WalletLocalIntegrationTest | 37 |
+| Integration · PostingIntegrationTest and WalletLocalIntegrationTest | 38 |
 | Concurrency · distributed ConcurrentTransferIntegrationTest alone | 3 |
 | Architecture · backend and SDK | 6 + 1 |
 | Webhooks · WebhookIntegrationTest alone | 13 |
 | SDK · live HTTP subset | 6 |
-| React · three Vitest files | 42 |
+| React · three Vitest files | 43 |
 
 | JaCoCo scope | Lines | Line coverage | Branches |
 |---|---:|---:|---:|
-| **Backend aggregate** | **1,148/1,204** | **95.35%** | **565/631 (89.54%)** |
-| Local backend | 891/918 | 97.06% | 433/489 |
+| **Backend aggregate** | **1,165/1,221** | **95.41%** | **574/641 (89.55%)** |
+| Local backend | 908/935 | 97.11% | 442/499 |
 | ↳ Webhook package within local backend | 228/234 | 97.44% | included above |
 | Gateway | 17/18 | 94.44% | 2/2 |
 | Authentication | 53/59 | 89.83% | 22/22 |

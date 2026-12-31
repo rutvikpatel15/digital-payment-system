@@ -215,3 +215,7 @@ Local verification passed all 23 gates with 141 Java tests including 20 SDK test
 V7 adds server-side checkout recovery and an index for paged refunds. Customers can review committed refunds and delete saved beneficiaries. Edge recovered a lost acceptance response after reload with one submission. Admin and customer checks used disposable PostgreSQL.
 
 All 23 local gates passed with 124 backend, 20 SDK and 42 React tests. Backend lines reached 95.35%, branches 89.54%, SDK lines 95.19% and Vitest 4 lines 86.11%. The production entry measured 461.00 kB. Local rehearsal passed one standalone and three Spring consumer checks. No publication.
+
+## Phase 15B — Checkout safety and contributor onboarding
+
+Started from synchronized dd1274d. Added V8, explicit checkout retirement, stale submission tests, expanded Java merchant example, contributor task triage and updated maintenance evidence. The Windows isolated run passed 125 backend, 20 SDK and 43 React tests. All 23 gates passed. Backend line coverage was 95.41%, SDK 95.19% and frontend 85.92%. Initial JavaScript measured 461.00 kB. The separate release rehearsal passed the packaged checkout and three Spring checks with seven verified checksums. No release or remote workflow was initiated.

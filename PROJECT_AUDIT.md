@@ -132,3 +132,11 @@ Baseline gates were retained and the minimum React count rose from 17 to 26. All
 An interruption test initially timed out behind older queued fixtures. Giving the test event priority and synchronizing on the worker restored deterministic execution on rerun. All 186 regression tests passed. See [dependency findings](docs/DEPENDENCIES.md) and [notice review](docs/THIRD_PARTY_NOTICES.md). Eleven Maven advisory matches and 22 license collection gaps require review before redistribution.
 
 One tracked checkout per source wallet protects uncertain payment retries. Prepared intents require explicit retry. Separate browser restarts and simultaneous live tabs still need browser verification. Refund history covers committed records only. Webhook management remains owner-scoped.
+
+## Phase 15B — Isolated verification
+
+A disposable PostgreSQL 18 fixture delayed payment jobs for 15 seconds after seeding. Edge exercised beneficiary deletion and retired an unsubmitted checkout. Two tabs explicitly retried another preparation using one UUID. Both HTTP 202 responses were dropped after server acceptance. After closing and relaunching Edge and authenticating again, the payment remained pending. A reload and status check showed completion. The wallet moved from INR 95 to 87.50 once, then returned to 95 after refunds of 2.25, 1.25 and 4.00. Transaction history showed the payment amount and administrator reconciliation reported zero mismatches.
+
+The browser registered, disabled, enabled, rotated and deleted a webhook and opened its delivery history and attempt details. The loopback receiver counted eight callbacks and returned 204. An invalid access token after revoking the refresh session required login. This tests rejection, not elapsed token lifetime. The optional browser harness ran from ignored local test files. It is outside the 188 regression tests. The generated OpenAPI document matched 58 Postman request definitions across 52 operations. Postman itself was not run.
+
+Review [residual dependency issues](docs/DEPENDENCIES.md) and [attribution](docs/THIRD_PARTY_NOTICES.md) before packaging for distribution. Linux, macOS, other browser engines and independent external adoption remain unverified.
