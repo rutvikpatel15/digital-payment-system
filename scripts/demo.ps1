@@ -21,6 +21,11 @@ function Start-FixtureDemo {
             $env:EXAMPLE_SIGNING_SECRET=[guid]::NewGuid().ToString('N')
             $env:EXAMPLE_WALLET=$account.wallet
             $env:EXAMPLE_RECIPIENT=$account.recipient
+            if($PackagedConsumer){
+                & "$PSScriptRoot\check-consumer.ps1" -Fixture $dir
+                Write-Host 'PASS packaged consumers'
+                return
+            }
             & mvn.cmd -B -ntp -f backend/local-backend/pom.xml -Pconsumer-example test '-Dtest=ConsumerCheck' '-Djacoco.skip=true'
             if($LASTEXITCODE){throw 'Spring consumer example failed'}
         } finally {

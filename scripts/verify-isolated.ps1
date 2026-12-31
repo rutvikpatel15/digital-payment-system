@@ -1,5 +1,6 @@
 # Run in a dedicated powershell.exe process. All credentials are per-run.
-param([string]$PgBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BackendOnly, [switch]$Benchmark, [switch]$Demo, [switch]$Smoke, [switch]$Examples)
+param([string]$PgBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BackendOnly, [switch]$Benchmark, [switch]$Demo, [switch]$Smoke, [switch]$Examples, [switch]$PackagedConsumer)
+if($PackagedConsumer -and !($Examples -and $Smoke -and $Demo)){throw 'Packaged consumer requires a disposable example smoke run'}
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 function Get-FixturePort {
@@ -31,8 +32,10 @@ if($Demo){
         & npm.cmd --prefix frontend ci --no-audit
         if($LASTEXITCODE){throw 'npm ci failed. Check the registry and frontend lockfile.'}
     }
-    & mvn.cmd -B -ntp -f backend/local-backend/pom.xml package '-DskipTests' '-Djacoco.skip=true'
-    if($LASTEXITCODE){throw 'Demo build failed. Check JAVA_HOME and Maven connectivity.'}
+    if(!$PackagedConsumer){
+        & mvn.cmd -B -ntp -f backend/local-backend/pom.xml package '-DskipTests' '-Djacoco.skip=true'
+        if($LASTEXITCODE){throw 'Demo build failed. Check JAVA_HOME and Maven connectivity.'}
+    }
 }
 if ((Invoke-FixtureProgram initdb @('--version')) -notmatch 'PostgreSQL\) 18\.') { throw 'PostgreSQL 18 required' }
 if (Get-ChildItem Env: | Where-Object Name -match '^(SPRING_|PGSERVICE|PGHOSTADDR|PGOPTIONS|FLYWAY_|MAVEN_ARGS|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS)') {
@@ -131,6 +134,7 @@ try {
             $env:WEBHOOK_TEST_LOOPBACK='false'
         }
         $jar = 'backend\local-backend\target\local-backend-1.0.0.jar'
+        if($PackagedConsumer){$jar='target\rehearsal\local-backend-1.0.0.jar'}
         $java = Join-Path $env:JAVA_HOME 'bin\java.exe'
         $env:SERVER_ADDRESS='127.0.0.1'
         $app = Start-Process $java -ArgumentList '-jar',$jar -PassThru -WindowStyle Hidden -RedirectStandardOutput "$dir\app.log" -RedirectStandardError "$dir\error.log"
