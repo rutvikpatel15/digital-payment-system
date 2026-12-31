@@ -1,29 +1,52 @@
 # Dependency and license review
 
-## Reproduce the inventory
+## Phase 15A results
 
-Run in Windows PowerShell at the repository root after [local verification](RELEASE.md). Registry access is needed. Keep inventory files in ignored directories.
+| Scope | Before | After |
+| --- | --- | --- |
+| npm audit, including tooling | 9 package entries (2 critical, 2 high, 5 moderate) | 0 |
+| npm audit --omit=dev | 0 | 0 |
+| Lockfile names with multiple versions | 15 | 5 |
+| OSV Maven coordinate matches | 26 of 219 | 11 of 222 |
+
+These are local snapshots. npm counts include transitive effects. An OSV match means that a coordinate appears in advisory data. Establish reachability and impact before classifying a specific deployment. No finding was suppressed.
+
+### Frontend
+
+Vitest, its mocker and coverage provider moved from 3.2.7 to 4.1.12 together. This line accepts Vite 6 and Node 24. jsdom 29.1.1 supports the verified Node 24.12 runtime, whereas jsdom 31 requires a newer Node patch. Use Node 24 LTS for verification. parse5 moved from 7.3.0 to 8.1.1. Tinypool, deprecated glob and whatwg-encoding left the tree. Removed react-hook-form after checking source, both app modes, configuration and tests. Multiple versions remain for lru-cache, js-tokens, magic-string, semver and react-is. Avoid forcing a common version across incompatible ranges.
+
+Review [Vitest migration](https://vitest.dev/guide/migration.html), [mock handling](https://github.com/advisories/GHSA-82fw-gwwq-j7x9), [Tinypool](https://github.com/advisories/GHSA-5gmw-xhrv-c9v3) and [parse5](https://github.com/advisories/GHSA-wp8c-jm64-5g84). Regenerate evidence with npm ci, both audit modes and npm sbom from frontend. The Phase 15A npm CycloneDX report enumerated 245 components including tooling.
+
+### JVM
+
+Spring Boot 3.5.16 and Spring Cloud 2025.0.3 remain in place. Managed overrides update Jackson BOM and standalone databind to 2.23.1, PostgreSQL JDBC to 42.7.15, embedded Tomcat to 10.1.63, Netty to 4.1.142.Final, Log4j 2 to 2.25.6, commons-lang3 to 3.22.0, commons-compress to 1.28.0, snappy-java to 1.1.10.13, lz4-java to 1.17.1 and bcprov-jdk18on to 1.87. Review overrides when adopting a new platform BOM. The SDK retains Jackson as its only direct runtime dependency.
+
+**Remaining matches** cover Boot autoconfigure and actuator autoconfigure, Spring beans, web, WebFlux and MVC, Security core and web, Spring Cloud context, Reactor Core and Kafka clients. No compatible newer maintenance version was established for the complete platform. Review the [Boot matcher advisory](https://github.com/advisories/GHSA-qrf8-rpgm-gx6r) and other access-control findings first. Kafka is optional locally. Assess [broker-specific impact](https://github.com/advisories/GHSA-7xcv-9qfj-9q57) separately from client presence. The [JDBC advisory](https://github.com/advisories/GHSA-j92g-9f8w-j867) no longer matched the resolved driver. No SDK runtime match remained in the observed scan.
+
+## Reproduce from the repository root
 
 ```powershell
 foreach ($module in 'backend','payment-sdk-java') {
-    mvn.cmd -B -ntp -f "$module/pom.xml" org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom '-DoutputFormat=json' '-DoutputName=phase14' '-DincludeTestScope=false' '-Dcyclonedx.skipAttach=true'
+    mvn.cmd -B -ntp -f "$module/pom.xml" org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom '-DoutputFormat=json' '-DoutputName=audit15' '-DincludeTestScope=true' '-Dcyclonedx.skipAttach=true'
     if ($LASTEXITCODE) { throw "Inventory failed for $module" }
 }
-npm.cmd --prefix frontend sbom --sbom-format=cyclonedx | Out-File target/sbom14.json -Encoding utf8
-npm.cmd --prefix frontend audit --omit=dev
+node scripts/check-maven-advisories.cjs
 npm.cmd --prefix frontend audit
+npm.cmd --prefix frontend audit --omit=dev
+npm.cmd --prefix frontend sbom --sbom-format=cyclonedx | Out-File target/sbom15.json -Encoding utf8
 ```
 
-The Maven reports are backend/target/phase14.json and payment-sdk-java/target/phase14.json. These are build inventories. Review the actual shipped files separately. The local reports listed 179 backend, three SDK and 294 npm components. Grouping by group and name showed no parallel versions in the two resolved Java inventories and 14 multiple-version names in npm. Parallel versions need dependency-path review before deduplication.
+The [scanner](../scripts/check-maven-advisories.cjs) uses curl and the OSV batch API. It sends artifact names, groups and versions from the public dependency inventory, excluding the project group. Run only after reviewing the inventory for private coordinates. It also includes explicitly versioned Maven plugins. Inherited plugins, plugin transitive dependencies, operating systems and containers are outside its scope. Test-inclusive Maven inventories contained 223 backend and 11 SDK components before deduplication. Inspect target/osv15.json for advisory IDs. Matching results return exit code 1. An unavailable service or incomplete response fails the scan. Run this separate review outside the 23 regression gates.
 
-The SDK depends on Jackson databind and core 2.21.4 and annotations 2.21. JUnit is test scoped. The backend dependency tree also resolved databind 2.21.4. There is no mandatory Spring dependency in the SDK. The frontend declares react-hook-form but no imports were found under frontend/src. Verify optional modes before removal. The lockfile marks glob and whatwg-encoding deprecated.
+## Dependabot review order
 
-## Security findings
+The [configuration](../.github/dependabot.yml) keeps grouped updates separate from manual CI. Snapshot of open proposals on 31 December 2026, in recommended order.
 
-The Phase 14 npm audit reported nine affected package entries including transitive effects. Two were critical, two high and five moderate. The production-only audit returned zero. Registry results can change. Review [Tinypool](https://github.com/advisories/GHSA-5gmw-xhrv-c9v3), [Vitest mock handling](https://github.com/advisories/GHSA-82fw-gwwq-j7x9) and [parse5](https://github.com/advisories/GHSA-wp8c-jm64-5g84) before accepting untrusted test inputs. Keep Vitest and the coverage provider compatible during remediation. Repeat the full suite and audit after a reviewed update. No automated fix or merge was applied.
+1. [#5](https://github.com/rutvikpatel15/digital-payment-system/pull/5) contains React Query and Axios patches. Rebase the lockfile and rerun browser recovery, audit and coverage.
+2. [#4](https://github.com/rutvikpatel15/digital-payment-system/pull/4) has a superseded Jackson update. Split out Maven plugin and JaCoCo updates, then compare artifacts and coverage.
+3. [#6](https://github.com/rutvikpatel15/digital-payment-system/pull/6) needs architecture and coverage testing for ArchUnit and plugin changes.
+4. [#7](https://github.com/rutvikpatel15/digital-payment-system/pull/7) changes checkout major version. Verify the immutable reference, runner compatibility and SHA guard first.
+5. [#3](https://github.com/rutvikpatel15/digital-payment-system/pull/3) changes build and runtime JDKs. Hold pending a separate Java compatibility decision.
+6. [#2](https://github.com/rutvikpatel15/digital-payment-system/pull/2) includes PostgreSQL 19 and optional service upgrades. Split and test independently of the PostgreSQL 18 baseline.
 
-A dependency tree and SBOM do not scan JVM vulnerabilities. A current Java advisory scan remains outstanding. [Dependabot](../.github/dependabot.yml) covers Maven, the SDK, npm, Actions and container manifests. Review updates individually.
-
-## Notices
-
-The project uses MIT. Preserve attribution and include the root [license](../LICENSE) with any future distribution. Jackson uses Apache licensing. Review embedded third-party license and NOTICE files before redistributing the executable backend or bundled frontend. The lockfile includes development-only caniuse-lite under CC-BY-4.0 and Lightning CSS under MPL-2.0. Determine which material is actually redistributed. No consolidated third-party notice set has been approved. Inventory metadata alone cannot establish legal clearance.
+See [third-party attribution](THIRD_PARTY_NOTICES.md) before considering redistribution.

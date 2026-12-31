@@ -28,6 +28,6 @@ The script rebuilds SDK archives twice from copied main sources and checks equal
 - Study JWT sessions, simulated INR transfers, asynchronous payments, refunds, reconciliation and signed webhook delivery. The local Spring Boot 3.5.16 application keeps wallet posting and ledger updates transactional. The distributed modules are separate development targets.
 - The Flow workspace adds payment review, keyboard refund entry and deferred charts (0b04b9d). Local coverage reporting landed in 471904d. Earlier work includes transactional webhook delivery (057a2f9) and manual SHA-checked dispatch (4517faf).
 - Use [installation](INSTALLATION.md) and the [disposable demo](DEMO_GUIDE.md). Java consumers should follow the [local SDK quick start](SDK_QUICKSTART.md).
-- Verification recorded 121 backend, 20 SDK and 26 React tests passing. Three Spring checks and the packaged consumer reruns are separate evidence. See [the audit](../PROJECT_AUDIT.md) for scope.
-- Closing the payment dialog loses its in-memory retry key. Reconcile history before starting another submission. Customer refund history is incomplete. Administrative and webhook mutation UI tests rely on mocks. Simulated funds only.
+- See [the current verification record](../PROGRESS.md) for regression counts and the [dependency audit](DEPENDENCIES.md) for release blockers.
+- Apply V7 with Flyway before deploying a compatible UI in a test environment. The local backend keeps one current tracked checkout per wallet. Simulated funds only.
 - Review [upgrade and rollback](UPGRADING.md), [dependencies](DEPENDENCIES.md), [versioning](VERSIONING.md) and the [release checklist](RELEASE_CHECKLIST.md) before considering distribution.

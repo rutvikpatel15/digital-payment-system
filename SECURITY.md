@@ -25,3 +25,9 @@ There is no published support matrix or guaranteed response deadline. Include th
 4. If a secret was exposed, revoke or rotate it promptly and notify the owner privately. Removing a file from a later commit does not revoke a credential.
 
 Use isolated verification and loopback mock receivers. Avoid untrusted changes with access to personal configuration. Maintainers should review dependency advisories, upstream changes, lockfile differences and affected tests before merging. Security-sensitive fixes require private coordination. See [GitHub's reporting instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
+
+## Checkout and dependency handling
+
+The local backend keeps the latest tracked payment intent with its owning wallet. Treat recipient identifiers, amounts, checkout keys, API headers and response bodies as sensitive diagnostic data. Do not copy them into issue reports, analytics or browser storage. Reauthenticate under the same account to recover. Always check the recorded payment before authorizing another submission.
+
+Review [current dependency findings](docs/DEPENDENCIES.md) before distribution. The remaining Java advisory matches require assessment. npm audit results do not cover Maven packages. The optional OSV check transmits dependency coordinates to a public service. Review its scope before using it with private forks.

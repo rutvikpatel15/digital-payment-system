@@ -10,8 +10,9 @@
 
 ## Before any publication
 
-- [ ] Review high and critical [tooling findings](DEPENDENCIES.md), run a current JVM vulnerability scan and prepare dependency notices. Block distribution pending resolution or documented maintainer assessment.
-- [ ] Decide whether to persist uncertain payment intents and expose cumulative customer refund data. Add authorized admin and local webhook browser coverage or explicitly scope the limitations in the release notes.
+- [x] Recheck npm tooling, run the [JVM coordinate scan](DEPENDENCIES.md) and exercise browser recovery, customer refund totals and authorized operations.
+- [ ] Resolve or assess all remaining JVM matches and complete [third-party review](THIRD_PARTY_NOTICES.md). Require an explicit maintainer decision before distribution.
+- [ ] Expand cross-browser coverage and test webhook mutations through the UI with an isolated receiver.
 - [ ] Confirm public coordinates and release versions, run API compatibility review, validate deprecations and review [SDK publishing](SDK_PUBLISHING.md).
 - [ ] Rebuild from a clean, synchronized, reviewed SHA. Verify [upgrade and rollback](UPGRADING.md), artifact contents and checksums on a second host. Review archived profile defaults and ensure no private overrides.
 - [ ] Obtain separate explicit approval for any signing, tagging, release, deployment or publication. This checklist does not authorize those operations.
