@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security maintenance and reliability
+
+- Updated the Vitest and jsdom tooling, removed unused react-hook-form and refreshed managed JVM dependencies. See [the advisory review](docs/DEPENDENCIES.md).
+- Added wallet-scoped checkout recovery using Flyway V7, paginated customer refunds with exact totals, Java SDK refund queries and owner-only beneficiary deletion.
+- Expanded multi-tab, queue interruption, authorization, customer, administrative and webhook regression checks.
+
 The local [release rehearsal](docs/RELEASE.md) adds SDK sources and Javadoc, isolated Maven consumer verification, portable static assets, a manifest and SHA-256 checksums. These artifacts are unpublished. The SDK remains 0.1.0-SNAPSHOT. Earlier local verification notes did not establish tagged releases.
 
 ### Flow frontend

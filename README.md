@@ -9,7 +9,7 @@
 ![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178c6)
 ![Maven 3.9](https://img.shields.io/badge/Maven-3.9-96264a)
 [![MIT license](https://img.shields.io/badge/License-MIT-555)](LICENSE)
-[![Local JaCoCo line coverage snapshot 95.33 percent](https://img.shields.io/badge/local_JaCoCo_snapshot-95.33%25-387641)](#testing)
+[![Local JaCoCo line coverage snapshot 95.35 percent](https://img.shields.io/badge/local_JaCoCo_snapshot-95.35%25-387641)](#testing)
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Features](#features) · [Java SDK](#java-sdk) · [API documentation](#api-documentation) · [Testing](#testing) · [Performance](#performance) · [Contributing](#contributing) · [Roadmap](#roadmap)
 
@@ -95,7 +95,7 @@ One JVM hosts the local API and workers. PostgreSQL keeps the queue durable alon
 | Location | Responsibility and dependencies |
 |---|---|
 | [backend](backend) | Java 21, Spring Boot 3.5.16, Spring Security, JDBC, Flyway, PostgreSQL 18, Actuator and springdoc 2.8.16 |
-| [frontend](frontend) | React 19.3.1, TypeScript 5.9.3, Vite 6.4.6 and Vitest 3.2.7 from the lockfile |
+| [frontend](frontend) | React 19.3.1, TypeScript 5.9.3, Vite 6.4.6 and Vitest 4.1.12 from the lockfile |
 | [payment-sdk-java](payment-sdk-java) · [examples](examples) | Java HTTP client and Jackson, with an optional Spring consumer |
 | [database](database) · [migrations](backend/local-backend/src/main/resources/db/migration) | Provisioning assets and authoritative local Flyway history |
 | [scripts](scripts) · [performance-tests](performance-tests) | PowerShell automation, isolated verification and load tooling. See [benchmark runner](docs/PERFORMANCE.md) |
@@ -198,22 +198,22 @@ npm.cmd --prefix frontend run test
 npm.cmd --prefix frontend run build
 ~~~
 
-**Phase 13 local verification · 167 tests passed** — 121 backend, 20 SDK and 26 React. The frontend production build passed. The categories below overlap and illustrate the suite.
+**Phase 15A local verification · 186 tests passed** — 124 backend, 20 SDK and 42 React. Frontend line coverage reached 86.11% with Vitest 4. See [checkout recovery and refund history](docs/API_GUIDE.md) and [open dependency findings](docs/DEPENDENCIES.md). The frontend production build passed. The categories below overlap and illustrate the suite.
 
 | Selected checks | Passing tests included above |
 |---|---:|
 | Unit · MoneyPolicyTest and PaymentPolicyTest | 7 |
-| Integration · PostingIntegrationTest and WalletLocalIntegrationTest | 34 |
+| Integration · PostingIntegrationTest and WalletLocalIntegrationTest | 37 |
 | Concurrency · distributed ConcurrentTransferIntegrationTest alone | 3 |
 | Architecture · backend and SDK | 6 + 1 |
 | Webhooks · WebhookIntegrationTest alone | 13 |
 | SDK · live HTTP subset | 6 |
-| React · three Vitest files | 17 |
+| React · three Vitest files | 42 |
 
 | JaCoCo scope | Lines | Line coverage | Branches |
 |---|---:|---:|---:|
-| **Backend aggregate** | **1,103/1,157** | **95.33%** | **538/600 (89.67%)** |
-| Local backend | 846/871 | 97.13% | 406/458 |
+| **Backend aggregate** | **1,148/1,204** | **95.35%** | **565/631 (89.54%)** |
+| Local backend | 891/918 | 97.06% | 433/489 |
 | ↳ Webhook package within local backend | 228/234 | 97.44% | included above |
 | Gateway | 17/18 | 94.44% | 2/2 |
 | Authentication | 53/59 | 89.83% | 22/22 |
@@ -222,7 +222,7 @@ npm.cmd --prefix frontend run build
 | Payment | 51/56 | 91.07% | 31/32 |
 | Ledger | 14/19 | 73.68% | 4/4 |
 | Notification | 9/14 | 64.29% | 6/6 |
-| SDK, separate | 176/185 | 95.14% | 94/130 |
+| SDK, separate | 178/187 | 95.19% | 94/130 |
 
 The gate also passed three separate Spring consumer checks. Two deterministic regression tests now exercise the [previously variable branches](docs/CONCURRENCY.md#reproducing-the-branch-count-variation).
 

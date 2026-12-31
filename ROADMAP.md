@@ -9,7 +9,12 @@ This is a prioritization guide. Items beyond the completed section are proposals
 - Java SDK snapshot, React dashboard, disposable Windows demo, isolated regression verification and bounded benchmark runner.
 - [Architecture walkthrough](docs/HIGH_LEVEL_DESIGN.md), [decision records](docs/adr/README.md) and [measured results](docs/BENCHMARK_RESULTS.md).
 
+- Wallet-scoped tracked payment recovery, customer refund history and confirmed beneficiary removal.
+
 ## Current priorities
+
+- Assess remaining JVM advisory matches and finish the third-party redistribution review.
+- Design a safe discard policy for unsubmitted checkouts and broader recovery for direct transfers.
 
 - Review [release blockers](docs/RELEASE_CHECKLIST.md), including tooling advisories, namespace verification, notices and cross-host reproducibility.
 
@@ -19,7 +24,7 @@ This is a prioritization guide. Items beyond the completed section are proposals
 ## Short term
 
 - Verify setup independently on Linux and macOS. Extend SDK examples for uncertain payment outcomes.
-- Extend keyboard and screen reader testing across devices. Explore a customer refund history API and monitor deferred chart costs.
+- Extend keyboard and screen reader testing across devices. Test refund history across browsers and monitor deferred chart costs.
 - Demonstrate receiver deduplication across restarts and define retention for delivery and attempt history.
 
 ## Medium term

@@ -209,3 +209,9 @@ Local verify-before-ci passed 23 checks. The regression suite rose from 158 to 1
 Started from synchronized d9d51c9. The [release rehearsal](docs/RELEASE.md) now checks six payloads, a manifest and seven SHA-256 digests. The SDK distribution profile attaches sources and Javadoc. A temporary Maven consumer verifies the packaged SDK without a preinstalled SDK or application implementation sources.
 
 Local verification passed all 23 gates with 141 Java tests including 20 SDK tests and 26 React tests. Three Spring example checks ran separately. Two successful rehearsals each passed one standalone consumer test and three packaged Spring checks. Backend lines 95.33%, branches 89.67%, SDK lines 95.14%, React lines 74.98% and branches 76.16%. No remote action, publication or tag. See [remaining release gates](docs/RELEASE_CHECKLIST.md).
+
+## Phase 15A — Payment recovery and maintenance
+
+V7 adds server-side checkout recovery and an index for paged refunds. Customers can review committed refunds and delete saved beneficiaries. Edge recovered a lost acceptance response after reload with one submission. Admin and customer checks used disposable PostgreSQL.
+
+All 23 local gates passed with 124 backend, 20 SDK and 42 React tests. Backend lines reached 95.35%, branches 89.54%, SDK lines 95.19% and Vitest 4 lines 86.11%. The production entry measured 461.00 kB. Local rehearsal passed one standalone and three Spring consumer checks. No publication.

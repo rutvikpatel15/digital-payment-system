@@ -126,3 +126,9 @@ Follow-up work includes assistive technology testing, real administrator and loc
 The packaged checkout verified client origin, rejected credentials, idempotent replay, ledger checks, refunds and receipt generation. The Spring checks included signed and unsigned events. The temporary repository and database were removed. Two local runs had identical digest lists. Each rebuilt the SDK twice. Backend and frontend build inputs were reused. Cross-host reproducibility, external package resolution and remote workflow execution remain unverified.
 
 Baseline gates were retained and the minimum React count rose from 17 to 26. All 167 regression tests passed. Coverage was 1,103/1,157 backend lines, 538/600 branches, 176/185 SDK lines and 74.98% frontend lines.
+
+## Phase 15A — Verification and release risks
+
+An interruption test initially timed out behind older queued fixtures. Giving the test event priority and synchronizing on the worker restored deterministic execution on rerun. All 186 regression tests passed. See [dependency findings](docs/DEPENDENCIES.md) and [notice review](docs/THIRD_PARTY_NOTICES.md). Eleven Maven advisory matches and 22 license collection gaps require review before redistribution.
+
+One tracked checkout per source wallet protects uncertain payment retries. Prepared intents require explicit retry. Separate browser restarts and simultaneous live tabs still need browser verification. Refund history covers committed records only. Webhook management remains owner-scoped.

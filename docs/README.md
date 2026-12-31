@@ -5,7 +5,7 @@ Start with [your first simulated payment](../QUICK_START.md). Choose the disposa
 | Task | Guide |
 |---|---|
 | Rehearse a release | [Release notes](RELEASE.md) · [Checklist](RELEASE_CHECKLIST.md) · [Versions](VERSIONING.md) · [Upgrading](UPGRADING.md) |
-| Consume or review the SDK | [Quick start](SDK_QUICKSTART.md) · [Publishing prerequisites](SDK_PUBLISHING.md) · [Dependencies](DEPENDENCIES.md) |
+| Consume or review the SDK | [Quick start](SDK_QUICKSTART.md) · [Publishing prerequisites](SDK_PUBLISHING.md) · [Dependencies](DEPENDENCIES.md) · [Notices](THIRD_PARTY_NOTICES.md) |
 | Install tools on Windows, Linux or macOS | [Installation](INSTALLATION.md) |
 | Launch and stop a temporary system | [Demo guide](DEMO_GUIDE.md) |
 | Keep a reusable development environment | [Local development](LOCAL_DEVELOPMENT.md) and [configuration](CONFIGURATION.md) |

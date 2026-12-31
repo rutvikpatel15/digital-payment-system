@@ -20,4 +20,10 @@ These Edge captures use one disposable demo and synthetic funds. Desktop images 
 
 Start [the isolated demo](DEMO_GUIDE.md). Open its printed URL in a fresh profile. Capture the authentication screens before entering any values. Register a synthetic customer. Deposit ₹15,400 and save the printed recipient. Send ₹200 as a direct transfer and ₹540.50 as a tracked payment. Wait for completion before downloading the PDF. Open Transactions and refund ₹40.50. The overview should show ₹14,700 if there were no other movements. Stop with `stop-demo.bat`.
 
-These captures use customer privileges. The [older administration image](screenshots/admin-dashboard.png) and [receipt image](screenshots/payment-receipt.png) predate this design.
+The images above use customer privileges. The [older administration image](screenshots/admin-dashboard.png) and [receipt image](screenshots/payment-receipt.png) predate this design.
+
+## Operations
+
+![Operations with a synthetic administrator, queue counts, refund records and ledger checks](images/flow-operations.png)
+
+Captured in Edge against an isolated PostgreSQL 18 fixture with a synthetic administrator. The chart was empty after both payments were fully refunded. No production administrator or external receiver was involved.
