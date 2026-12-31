@@ -178,7 +178,7 @@ try{
         Require-File target/react-ci.json
         $react=Get-Content target/react-ci.json -Raw | ConvertFrom-Json
         $summary.Add("React: $($react.numPassedTests) passed, $($react.numFailedTests) failed, $($react.numPendingTests) skipped")
-        if(!$react.success -or $react.numPassedTests -lt 17 -or $react.numPassedTests -ne $react.numTotalTests){throw 'Incomplete React tests'}
+        if(!$react.success -or $react.numPassedTests -lt 26 -or $react.numPassedTests -ne $react.numTotalTests){throw 'Incomplete React tests'}
     }
     Invoke-Check 'Production bundle' {
         npm.cmd --prefix frontend run build

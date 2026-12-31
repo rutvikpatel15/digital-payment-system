@@ -13,7 +13,7 @@
 | Frontend | Locked npm install, existing TypeScript lint, React tests and TypeScript plus Vite production bundle with nonempty assets |
 | Automation | Safe YAML parsing through the application's SnakeYAML dependency, manual-only workflow policy and mock dispatch tests |
 
-The regression floor is 141 Java tests including SDK and 17 React tests. Spring example checks run separately. Update floors only with an intentional reviewed suite change. See [concurrency evidence](CONCURRENCY.md). Never weaken a test assertion to make a gate pass.
+The regression floor is 141 Java tests including SDK and 26 React tests. Spring example checks run separately. Update floors only with an intentional reviewed suite change. See [concurrency evidence](CONCURRENCY.md). Never weaken a test assertion to make a gate pass.
 
 ## Evidence
 
