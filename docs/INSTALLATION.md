@@ -76,3 +76,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8181 npm --prefix frontend run dev
 Visit http://localhost:5181 and http://127.0.0.1:8181/swagger-ui/index.html. Register two customers in separate browser profiles and follow [the payment steps](../QUICK_START.md) using the other customer's wallet ID. Use Ctrl+C in each terminal. The backend subshell stops its own database. Keep the temporary directory private.
 
 Run `mvn -f payment-sdk-java/pom.xml verify`, `npm --prefix frontend run test` and `npm --prefix frontend run build` from the root. SDK live tests require the isolated Windows runner. Avoid running database tests against an existing application database.
+
+## Local distribution
+
+For a Java consumer, follow the [SDK quick start](SDK_QUICKSTART.md). For local artifacts, use [release rehearsal](RELEASE.md) in a clean configuration. Keep personal frontend environment files outside that checkout. The backend archive uses the existing configuration defaults. Use the disposable demo for testing instead of starting the JAR against a persistent database.

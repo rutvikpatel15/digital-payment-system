@@ -62,3 +62,7 @@ The isolated workflow starts temporary PostgreSQL, runs migrations and verifies 
 ## Report problems and suggest features
 
 Search [issues](https://github.com/rutvikpatel15/digital-payment-system/issues) for duplicates. Use the bug form with minimal reproduction steps or the feature form with the use case, alternatives and compatibility impact. For configuration help start with [support](SUPPORT.md). Follow [private disclosure instructions](SECURITY.md) for security concerns. Never include sensitive details in a public ticket.
+
+## Release-sensitive changes
+
+For SDK changes, review [compatibility](docs/VERSIONING.md) and run the [packaged consumer rehearsal](docs/RELEASE.md). Record any changes to public signatures, required HTTP fields, retry rules or supported Java versions. Attach sanitized test counts and hashes to the review. Keep binaries, environment files, tokens and signing material outside Git.
