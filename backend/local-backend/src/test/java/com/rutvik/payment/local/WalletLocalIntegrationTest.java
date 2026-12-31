@@ -168,6 +168,35 @@ class WalletLocalIntegrationTest {
   @Autowired JdbcTemplate db;
   @Autowired WalletController wallets;
   @Test @Transactional
+  void retiredIntentBlocksDelayedSubmissions() throws Exception {
+    String first="Bearer "+call(null,"/auth/register",Map.of("email",UUID.randomUUID()+"@example.test",
+        "password",UUID.randomUUID().toString()),200).required("accessToken").asText();
+    String other="Bearer "+call(null,"/auth/register",Map.of("email",UUID.randomUUID()+"@example.test",
+        "password",UUID.randomUUID().toString()),200).required("accessToken").asText();
+    String source=call(first,"/wallets?ownerId="+call(first,"/auth/me",null,200).required("id").asText(),
+        Map.of(),200).required("id").asText();
+    String dest=call(other,"/wallets?ownerId="+call(other,"/auth/me",null,200).required("id").asText(),
+        Map.of(),200).required("id").asText();
+    String checkout="/wallets/"+source+"/checkout";
+    call(other,checkout,null,403);
+    assertThat(call(first,checkout,null,200).size()).isZero();
+    String key=UUID.randomUUID().toString();
+    String body=json.writeValueAsString(Map.of("sourceWallet",source,"destinationWallet",dest,"amount",10));
+    mvc.perform(put("/api/v1/payments/checkout").header("Authorization",first)
+        .header("Idempotency-Key",key).contentType("application/json").content(body)).andExpect(status().isOk());
+    assertThat(call(first,checkout,null,200).get(0).required("intent_id").asText()).isEqualTo(key);
+    mvc.perform(delete("/api/v1"+checkout).header("Authorization",other)
+        .header("Idempotency-Key",key)).andExpect(status().isForbidden());
+    mvc.perform(delete("/api/v1"+checkout).header("Authorization",first)
+        .header("Idempotency-Key",key)).andExpect(status().isNoContent());
+    mvc.perform(post("/api/v1/payments").header("Authorization",first)
+        .header("Idempotency-Key",key).contentType("application/json").content(body)).andExpect(status().isConflict());
+    mvc.perform(put("/api/v1/payments/checkout").header("Authorization",first)
+        .header("Idempotency-Key",key).contentType("application/json").content(body)).andExpect(status().isConflict());
+    assertThat(call(first,checkout,null,200).size()).isZero();
+  }
+
+  @Test @Transactional
   void browserCheckoutAndPrivateFinancialResources() throws Exception {
     String first="Bearer "+call(null,"/auth/register",Map.of("email",UUID.randomUUID()+"@example.test",
         "password",UUID.randomUUID().toString()),200).required("accessToken").asText();
@@ -188,6 +217,8 @@ class WalletLocalIntegrationTest {
     assertThat(call(first,checkout,null,200).get(0).required("intent_id").asText()).isEqualTo(key);
     mvc.perform(post("/api/v1/payments").header("Authorization",first)
         .header("Idempotency-Key",key).contentType("application/json").content(body)).andExpect(status().isAccepted());
+    mvc.perform(delete("/api/v1"+checkout).header("Authorization",first)
+        .header("Idempotency-Key",key)).andExpect(status().isConflict());
     var id=call(first,checkout,null,200).get(0).required("payment_id").asText();
     assertThat(settlement.settle(UUID.fromString(id))).isEqualTo("payment.failed");
     String refunds="/payments/"+id+"/refunds";

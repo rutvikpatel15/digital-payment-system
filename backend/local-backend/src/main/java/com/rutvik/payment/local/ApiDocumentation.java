@@ -75,7 +75,7 @@ class ApiDocumentation {
                     responses.addApiResponse("404",new ApiResponse().description("Resource missing or unavailable to this account"));
                 if(path.endsWith("/auth/register"))
                     responses.addApiResponse("409",new ApiResponse().description("Email already registered"));
-                else if(verb!=PathItem.HttpMethod.GET && !open && verb!=PathItem.HttpMethod.DELETE)
+                else if(verb!=PathItem.HttpMethod.GET && !open && (verb!=PathItem.HttpMethod.DELETE || path.endsWith("/checkout")))
                     error(op,"409","Conflicting state or existing record");
                 responses.values().forEach(response->response.addHeaderObject(CORRELATION,
                     new Header().description("Trace identifier").schema(new UUIDSchema())));

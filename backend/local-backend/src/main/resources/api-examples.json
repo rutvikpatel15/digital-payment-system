@@ -541,6 +541,10 @@
       "refunds": []
     }
   },
+  "delete /api/v1/wallets/{id}/checkout": {
+    "tag": "Payments",
+    "summary": "Retire only the matching unsubmitted intent. Accepted payments return 409."
+  },
   "delete /api/v1/beneficiaries/{id}": {
     "tag": "Beneficiaries",
     "summary": "Remove an owned recipient without changing transactions"

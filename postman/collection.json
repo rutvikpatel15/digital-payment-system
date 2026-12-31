@@ -2186,6 +2186,40 @@
               }
             }
           ]
+        },
+        {
+          "name": "Retire unsubmitted checkout only",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{paymentKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/wallets/{{walletId}}/checkout",
+            "description": "Retire unsubmitted checkout only"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\",()=>pm.response.to.have.status(204));",
+                  "pm.test(\"Correlation returned\",()=>pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.be.true);"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

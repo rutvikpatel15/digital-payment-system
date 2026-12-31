@@ -17,3 +17,7 @@ The environment retains per-intent idempotency keys. Reuse a key only for retrie
 Folders 08–12 are independent manual requests. Set up the appropriate state first. Cancellation needs a pending payment. Disputes need a completed or partially refunded payment. Retry needs an enabled subscription and a dead-letter deliveryId. Administrator operations require a separate adminToken. Session revocation and password changes invalidate refresh access, so use disposable accounts. Set newPassword privately before changing a password.
 
 The demo uses [check-api.cjs](../scripts/check-api.cjs) to compare request paths, methods, required fields, headers, response status expectations and API metadata. It also parses the environment and compiles script syntax. The checks do not execute the Postman runtime.
+
+### Optional checkout operations
+
+Run folder 13 selectively with a synthetic account. Read the wallet checkout first. Prepare only when the wallet is free. The preparation request creates a fresh paymentKey, so do not rerun it to retry a lost response. Restore the exact intent_id from the wallet checkout to paymentKey and match the original amount and wallets before submission. To retire an unsubmitted preparation instead, use the final DELETE with the same key. Never run the beneficiary deletion as part of a payment retry. See [conflict handling](API_GUIDE.md).

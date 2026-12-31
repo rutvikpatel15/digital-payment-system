@@ -187,6 +187,13 @@ public class WalletController {
     return service.prepare(request,key,previous,jwt);
   }
 
+  @DeleteMapping("/wallets/{id}/checkout")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void retireCheckout(@PathVariable UUID id, @RequestHeader("Idempotency-Key") UUID key,
+      @AuthenticationPrincipal Jwt jwt) {
+    service.retireCheckout(id, key, jwt);
+  }
+
   @DeleteMapping("/beneficiaries/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteBeneficiary(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt) {

@@ -8,3 +8,7 @@ There is no established previous stable release. These steps apply to existing d
 4. Before switching versions stop new writes and drain or account for outstanding jobs. Preserve payment keys and delivery identities. Avoid running incompatible workers concurrently.
 
 If checks fail, stop the candidate and restore the previous verified application, frontend and SDK together when the schema remains compatible. Otherwise prefer a reviewed forward fix. Database recovery requires a tested restore procedure and reconciliation of intervening writes before resuming. Never reset the application database or replay uncertain payments as a routine rollback.
+
+## Retired checkout keys
+
+V8 adds payment_schema.retired_checkouts. Apply existing migrations in order via Flyway. Rehearse on a disposable copy with synthetic payments. Verify retirement returns 204, an old retry returns 409 and an accepted payment remains readable. Upgrade every payment writer before enabling retirement. Earlier writers do not consult retired keys, so pause payment writes before rollback and preserve the table and all retired references. Do not prune or reuse keys.

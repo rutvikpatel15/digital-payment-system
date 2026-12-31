@@ -109,6 +109,7 @@ public class WalletService {
     requireOwner(request.sourceWallet(),jwt);
     var intent = new Movement(request.sourceWallet(),request.destinationWallet(),request.amount());
     processing.lockIntent(intent,key);
+    requireActiveKey(key);
     wallet(intent.destination());
     // Existing callers may use arbitrary non-UUID keys. Keep those off the reservation path.
     if (key.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")) {
@@ -229,6 +230,29 @@ public class WalletService {
    }
 
 
+  private void requireActiveKey(String key) {
+    if (key.matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}") &&
+        Boolean.TRUE.equals(db.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM payment_schema.retired_checkouts WHERE intent_id=?)",
+            Boolean.class, UUID.fromString(key)))) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Checkout retired");
+    }
+  }
+
+  @Transactional
+  public void retireCheckout(UUID source, UUID key, Jwt jwt) {
+    requireOwner(source, jwt);
+    // Same order as preparation. Submission takes the first lock until commit.
+    payments.lockKey(key.toString());
+    payments.lockKey("checkout:" + source);
+    if (payments.paymentForKey(key.toString()).isPresent() ||
+        db.update("DELETE FROM payment_schema.checkout_intents WHERE source_wallet=? AND intent_id=?",
+            source, key) != 1) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Refresh checkout before continuing");
+    }
+    db.update("INSERT INTO payment_schema.retired_checkouts(intent_id) VALUES (?)", key);
+  }
+
   public void deleteBeneficiary(UUID walletId, Jwt jwt) {
     int removed = db.update("DELETE FROM wallet_schema.beneficiaries WHERE owner_id=? AND wallet_id=?",
         owner(jwt), walletId);
@@ -254,6 +278,7 @@ public class WalletService {
   public Map<String,Object> prepare(PaymentRequest request, UUID key, UUID previous, Jwt jwt) {
     var movement = new Movement(request.sourceWallet(), request.destinationWallet(), request.amount());
     processing.lockIntent(movement, key.toString());
+    requireActiveKey(key.toString());
     payments.lockKey("checkout:" + request.sourceWallet());
     var current = checkout(request.sourceWallet(), jwt);
     if (!current.isEmpty()) {
