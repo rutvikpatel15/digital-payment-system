@@ -288,6 +288,21 @@ const prepared = {
   status: 'PREPARED',
   payment_id: null,
 };
+it('requires confirmation to retire the exact prepared intent', async () => {
+  api.get.mockImplementation(async url => ({
+    data: url.endsWith('/me') ? me : url.endsWith('/checkout') ? [prepared] : [],
+  }));
+  api.delete.mockResolvedValueOnce({ data: null });
+  await login();
+  await screen.findByText('Retire checkout');
+  click('Retire checkout');
+  expect(api.delete).not.toHaveBeenCalled();
+  click('Confirm retirement');
+  await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/wallets/' + source + '/checkout', {
+    headers: { 'Idempotency-Key': prepared.intent_id },
+  }));
+});
+
 it('recovers an interrupted checkout after login without creating a new intent', async () => {
   api.get.mockImplementation(async (url) => ({
     data: url.endsWith('/me')

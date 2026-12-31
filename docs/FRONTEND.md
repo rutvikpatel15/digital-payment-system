@@ -18,3 +18,7 @@ Run `npm.cmd --prefix frontend ci`, then `npm.cmd --prefix frontend run lint`, `
 [Design](DESIGN_SYSTEM.md) · [Accessibility](ACCESSIBILITY.md) · [Performance](FRONTEND_PERFORMANCE.md)
 
 The [checkout contract](API_GUIDE.md) preserves HTTP 202. A recovered preparation needs an explicit same-key retry. If another tab has claimed the wallet, close the dialog and inspect the recorded intent. A completed transaction remains visible until replaced. Direct transfers, deposits and refund requests do not participate in the tracked checkout slot. Reconcile their history before retrying a lost response.
+
+### Resolving a preparation
+
+On Overview, inspect the recipient and amount before selecting **Recover payment**. A retry uses the current key. **Retire checkout** requires a second confirmation and only appears for PREPARED. After any uncertain retirement response, close and refresh before continuing. Accepted payments remain trackable. See the [API contract](API_GUIDE.md).

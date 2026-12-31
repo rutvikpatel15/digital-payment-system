@@ -255,6 +255,9 @@ function WalletArea({ user, view }: { user: User; view: string }) {
               To {latest.destination_wallet} · {latest.payment_id ?? 'Awaiting submission'}
             </small>
           </div>
+          {latest.status === 'PREPARED' && (
+            <button onClick={() => choose('retire')}>Retire checkout</button>
+          )}
           <button onClick={() => choose('recover')}>
             {latest.payment_id ? 'Check payment status' : 'Recover payment'}
           </button>
@@ -311,6 +314,25 @@ function WalletArea({ user, view }: { user: User; view: string }) {
           recovery={mode === 'recover' ? snapshot : undefined}
           checked={checkout.isSuccess}
         />
+      )}
+      {mode === 'retire' && snapshot && (
+        <Modal title="Retire checkout" close={close} busy={removal.busy}>
+          <p>Stop the unsubmitted payment of {money(snapshot.amount)} to {snapshot.destination_wallet}?
+            This permanently blocks retries with this reference. Accepted payments stay intact.</p>
+          <ErrorText text={removal.error} />
+          <button disabled={removal.busy} onClick={close}>Keep checkout</button>
+          <button disabled={removal.busy} onClick={() => removal.run(async () => {
+            try {
+              await api.delete('/wallets/' + id + '/checkout', {
+                headers: { 'Idempotency-Key': snapshot.intent_id },
+              });
+              close();
+            } catch {
+              removal.fail('Retirement unconfirmed. Close and check payment status before proceeding.');
+              void checkout.refetch();
+            }
+          })}>Confirm retirement</button>
+        </Modal>
       )}
       {mode === 'delete' && contact && (
         <Modal title="Delete beneficiary" close={close} busy={removal.busy}>
