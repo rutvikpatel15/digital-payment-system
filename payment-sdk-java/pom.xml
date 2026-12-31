@@ -3,7 +3,31 @@
   <groupId>com.rutvik.payment</groupId>
   <artifactId>payment-sdk-java</artifactId>
   <version>0.1.0-SNAPSHOT</version>
+  <name>Digital Payment System Java SDK</name>
+  <description>Standalone Java 21 client for simulated INR payments and signed webhook verification.</description>
+  <url>https://github.com/rutvikpatel15/digital-payment-system</url>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://github.com/rutvikpatel15/digital-payment-system/blob/main/LICENSE</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <id>rutvikpatel15</id>
+      <name>Rutvik Dhami</name>
+      <url>https://github.com/rutvikpatel15</url>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/rutvikpatel15/digital-payment-system.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/rutvikpatel15/digital-payment-system.git</developerConnection>
+    <url>https://github.com/rutvikpatel15/digital-payment-system</url>
+    <tag>HEAD</tag>
+  </scm>
   <properties>
+    <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
@@ -53,4 +77,32 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <profile>
+      <id>distribution</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>3.3.1</version>
+            <executions>
+              <execution><id>sources</id><phase>package</phase><goals><goal>jar-no-fork</goal></goals></execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>3.11.2</version>
+            <configuration>
+              <notimestamp>true</notimestamp>
+              <detectJavaApiLink>false</detectJavaApiLink>
+              <doclint>all,-missing</doclint>
+            </configuration>
+            <executions>
+              <execution><id>api</id><phase>package</phase><goals><goal>jar</goal></goals></execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

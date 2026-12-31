@@ -122,6 +122,7 @@ public final class PaymentClient implements AutoCloseable {
         public PaymentClient build() { return new PaymentClient(this); }
     }
 
+    /** Exchange credentials for tokens. Build an authenticated client with the returned access token. */
     public Tokens login(Credentials credentials) { return auth("login", credentials); }
     public Tokens register(Credentials credentials) { return auth("register", credentials); }
     public Tokens refresh(Refresh refresh) { return auth("refresh", refresh); }
@@ -145,7 +146,9 @@ public final class PaymentClient implements AutoCloseable {
         return decode(send("payments", requireNonNull(movement), header(key, 255), Operation.SUBMIT), Payment.class);
     }
 
+    /** Read the current state of an accepted submission. Bound polling by a caller deadline. */
     public Payment payment(UUID id) { return get(path(id), Payment.class); }
+    /** Request cancellation while pending. Settlement may win the race. */
     public Payment cancel(UUID id) { return decode(send(path(id) + "/cancel", null, null, Operation.WRITE), Payment.class); }
 
     /** Reverse the remaining amount, including after earlier partial refunds. */
@@ -153,6 +156,7 @@ public final class PaymentClient implements AutoCloseable {
         return decode(send(path(id) + "/refund", null, null, Operation.WRITE), Refund.class);
     }
 
+    /** Reverse a positive part of the capture. Use a distinct key for each intended refund. */
     public Refund refund(UUID id, BigDecimal amount, String key) {
         validateAmount(amount);
         return decode(send(path(id) + "/refund?amount=" + amount.toPlainString(), null,
@@ -252,6 +256,7 @@ public final class PaymentClient implements AutoCloseable {
     }
 
     /** Rotate the signing secret without changing the URL. */
+    /** Replace the signing secret. Save the returned secret securely before discarding this response. */
     public Issued rotateWebhook(UUID id) {
         return decode(send(hook(id) + "/rotate", null, null, Operation.WRITE), Issued.class);
     }
