@@ -99,6 +99,7 @@ try {
             $database,$schema = $item.Split(':')
             $versions = Read-FixtureSql $database "SELECT version FROM $schema.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank"
             if ($schema -eq 'auth_schema' -and $versions -notcontains '6') { throw 'Missing webhook migration' }
+            if ($schema -eq 'auth_schema' -and $versions -notcontains '7') { throw 'Missing checkout migration' }
             Write-Host "$database applied migrations $versions"
             if (!$versions) { throw 'Missing migrations' }
         }
@@ -150,6 +151,7 @@ try {
         $env:PAYMENT_FIXTURE_API_PORT=$env:SERVER_PORT
         if($Demo){
             if((Read-FixtureSql digital_payment_test_db "SELECT count(*) FROM auth_schema.flyway_schema_history WHERE version='6' AND success") -ne '1'){throw 'Missing Flyway migration V6'}
+            if((Read-FixtureSql digital_payment_test_db "SELECT count(*) FROM auth_schema.flyway_schema_history WHERE version='7' AND success") -ne '1'){throw 'Missing Flyway migration V7'}
             Start-FixtureDemo
             return
         }

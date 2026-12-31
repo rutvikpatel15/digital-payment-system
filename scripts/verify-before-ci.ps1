@@ -127,12 +127,12 @@ try{
         }
     }
     Invoke-Check 'Backend unit tests' {
-        if($bad -or $skip -or $passed -lt 141){throw 'Missing, failed or skipped Java tests'}
+        if($bad -or $skip -or $passed -lt 144){throw 'Missing, failed or skipped Java tests'}
         Require-Suite MoneyPolicyTest 5
         Require-Suite PaymentPolicyTest 2
     }
     Invoke-Check 'Database and concurrency' {Require-Suite ConcurrentTransferIntegrationTest 3; Require-Suite OutboxRecoveryTest 1}
-    Invoke-Check 'Payment and rollback' {Require-Suite PostingIntegrationTest 19; Require-Suite WalletLocalIntegrationTest 15}
+    Invoke-Check 'Payment and rollback' {Require-Suite PostingIntegrationTest 21; Require-Suite WalletLocalIntegrationTest 16}
     Invoke-Check 'Webhook integration' {Require-Suite WebhookIntegrationTest 13; Require-Suite WebhookWorkerTest 3}
     Invoke-Check 'Architecture' {Require-Suite ArchitectureTest 6; Require-Suite SdkArchitectureTest 1}
     Invoke-Check 'SDK mock and live integration' {Require-Suite PaymentClientTest 10; Require-Suite LivePaymentTest 6; Require-Suite WebhookVerifierTest 3}
@@ -178,7 +178,7 @@ try{
         Require-File target/react-ci.json
         $react=Get-Content target/react-ci.json -Raw | ConvertFrom-Json
         $summary.Add("React: $($react.numPassedTests) passed, $($react.numFailedTests) failed, $($react.numPendingTests) skipped")
-        if(!$react.success -or $react.numPassedTests -lt 26 -or $react.numPassedTests -ne $react.numTotalTests){throw 'Incomplete React tests'}
+        if(!$react.success -or $react.numPassedTests -lt 42 -or $react.numPassedTests -ne $react.numTotalTests){throw 'Incomplete React tests'}
     }
     Invoke-Check 'Production bundle' {
         npm.cmd --prefix frontend run build
