@@ -101,6 +101,7 @@ try {
             if ($schema -eq 'auth_schema' -and $versions -notcontains '6') { throw 'Missing webhook migration' }
             if ($schema -eq 'auth_schema' -and $versions -notcontains '7') { throw 'Missing checkout migration' }
             Write-Host "$database applied migrations $versions"
+            if ($schema -eq 'auth_schema' -and $versions -notcontains '8') { throw 'Missing retired checkout migration' }
             if (!$versions) { throw 'Missing migrations' }
         }
         # Read-only plan evidence on this run's synthetic rows. No timing thresholds on a small fixture.
