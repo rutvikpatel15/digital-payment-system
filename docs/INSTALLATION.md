@@ -80,3 +80,7 @@ Run `mvn -f payment-sdk-java/pom.xml verify`, `npm --prefix frontend run test` a
 ## Local distribution
 
 For a Java consumer, follow the [SDK quick start](SDK_QUICKSTART.md). For local artifacts, use [release rehearsal](RELEASE.md) in a clean configuration. Keep personal frontend environment files outside that checkout. The backend archive uses the existing configuration defaults. Use the disposable demo for testing instead of starting the JAR against a persistent database.
+
+### Which Windows workflow should I use?
+
+For a first visit use `.\developer-menu.bat` options 1 and 12 or follow the [disposable walkthrough](../QUICK_START.md). Skip persistent database configuration for that route. Stop the demo before verification to release the executable JAR. If a check fails, start with [troubleshooting](TROUBLESHOOTING.md). For repeat development with retained data follow [local development](LOCAL_DEVELOPMENT.md) and [configuration](CONFIGURATION.md).

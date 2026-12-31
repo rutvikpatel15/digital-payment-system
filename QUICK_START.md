@@ -15,7 +15,8 @@ On Windows, double-click **start-demo.bat** for the same demo. It needs no exist
 
 1. Wait for the printed frontend, API and Swagger addresses. Open the exact frontend origin. The ports change each run.
 2. Sign in with the temporary customer shown in that console. The setup journey left INR 95 and a refunded payment. To create your own customer, use Register with a fresh synthetic email and a password of at least 12 characters.
-3. Deposit demo funds. Paste the printed recipient wallet UUID into Send money. Enter 10, confirm once and wait for COMPLETED.
+3. Deposit demo funds. Use **Send payment** and paste the printed recipient wallet UUID. Enter 10, confirm once and wait for COMPLETED.
+   If interrupted, sign back in and inspect **Latest tracked payment**. Use **Check payment status** for accepted payments or **Recover payment** and **Retry same request** to confirm an unsubmitted preparation. To stop a preparation choose **Retire checkout** and confirm. A conflict means refresh and review the server record.
 4. Choose Refund and enter 3. After PARTIALLY_REFUNDED, refund again and leave the amount blank for the remaining 7. Check the history, receipt and ledger.
 5. Keep the demo window open. From a second terminal at the repository root, run `.\stop-demo.bat` and wait for cleanup. No accounts survive.
 
@@ -30,4 +31,14 @@ npm.cmd --prefix frontend run test
 npm.cmd --prefix frontend run build
 ```
 
-The first command exercises the API, Spring consumer and frontend startup, then shuts down. The full verification runs Java and SDK tests on another fresh cluster. Run one Maven operation at a time in the same checkout.
+To make a first read, substitute the printed backend origin at the prompt.
+
+```powershell
+$origin = Read-Host 'Demo backend origin including http and port'
+Invoke-RestMethod "$origin/actuator/health"
+Start-Process "$origin/swagger-ui/index.html"
+```
+
+Expect UP. The persistent setup uses frontend http://localhost:5181 and backend http://localhost:8181. Demo ports are temporary. Continue with the [merchant SDK walkthrough](docs/SDK_QUICKSTART.md) or [troubleshooting](docs/TROUBLESHOOTING.md).
+
+The smoke command exercises the API, Spring consumer and frontend startup, then shuts down. The full verification runs Java and SDK tests on another fresh cluster. Run one Maven operation at a time in the same checkout.

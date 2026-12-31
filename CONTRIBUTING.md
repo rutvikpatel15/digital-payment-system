@@ -4,7 +4,7 @@ Welcome! You can improve a confusing setup step, add a regression test, make the
 
 ## Choose a first contribution
 
-Use T5 to trace how refund input distinguishes cancellation from a blank amount. Read the existing dashboard tests, discuss the proposed keyboard interaction, then add a focused test for cancellation before changing the control. A documentation-only alternative is to verify the platform guide on a clean machine and record the exact steps that worked.
+Try T14 in the [task list](docs/CONTRIBUTOR_TASKS.md). From your fork, create a branch with `git switch -c test/keep-checkout`. Run `npm.cmd --prefix frontend ci`, then `npm.cmd --prefix frontend run test -- src/Dashboard.test.tsx`. Find the retirement confirmation test and cover the choice to keep the payment instead. Assert no deletion and no submission. Repeat the focused command, run `.\verify-before-ci.bat` and include the results in your PR. A suitable commit subject is `test(frontend): preserve checkout when retirement is cancelled`. Leave manual workflow dispatch to maintainers.
 
 ## Prepare a fork
 

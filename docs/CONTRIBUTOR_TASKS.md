@@ -2,6 +2,16 @@
 
 These are scoped proposals, not published issues or assignments. Search for related work before starting. For larger changes, discuss the contract and test design first. See [contribution steps](../CONTRIBUTING.md), [label suggestions](GITHUB_LABELS.md) and [branch evidence](CONCURRENCY.md#reproducing-the-branch-count-variation).
 
+### Open work by difficulty
+
+| Level | Available tasks |
+| --- | --- |
+| Beginner | T14 checkout cancellation test, T3 Linux and T4 macOS setup verification |
+| Intermediate | T8 delivery retention, T11 merchant recovery across a client restart |
+| Advanced | T7 durable deduplication, T9 typed payment response, T12 contention benchmarks, T13 distributed recovery |
+
+T1, T2, T5, T6 and T10 are completed references. Choose one open item and include reproduction evidence in your pull request.
+
 ## T1. Exercise both wallet UUID orderings (implemented locally in Phase 12)
 
 **Intermediate** · Suggested labels testing, backend
@@ -131,3 +141,13 @@ The [published comparison](BENCHMARK_RESULTS.md) uses two wallets. Separate lock
 - **Acceptance** — Design an opt-in local gateway-to-service fixture and define the expected state after timeout. Include ownership checks. Preserve the default local path.
 - **Verification** — Inject a controlled response loss, inspect durable state and report duplicate effects explicitly. Use synthetic isolated stores and no external endpoints.
 - **Dependencies** — Service contract review and isolated process lifecycle
+
+## T14. Test choosing Keep checkout
+
+**Beginner** · Suggested labels good first issue, frontend, testing
+
+[Workspace](../frontend/src/Workspace.tsx) asks before retiring a preparation. The [dashboard tests](../frontend/src/Dashboard.test.tsx) cover confirmation but leave the cancellation branch untested.
+
+- **Acceptance** — With a prepared checkout, choose Keep checkout. Verify the dialog closes, Recover payment is still available, no DELETE occurs and no payment is submitted.
+- **Verification** — Use the existing prepared fixture, run the focused Vitest file and the complete frontend suite. Check both Enter and pointer activation where supported.
+- **Dependencies** — Node 24 and the existing frontend lockfile. No live API required.
