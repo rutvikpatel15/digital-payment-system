@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-This summary follows the local Git history through ce0749b. The SDK remains 0.1.0-SNAPSHOT. Earlier local verification notes did not establish tagged releases.
+The local [release rehearsal](docs/RELEASE.md) adds SDK sources and Javadoc, isolated Maven consumer verification, portable static assets, a manifest and SHA-256 checksums. These artifacts are unpublished. The SDK remains 0.1.0-SNAPSHOT. Earlier local verification notes did not establish tagged releases.
 
 ### Flow frontend
 

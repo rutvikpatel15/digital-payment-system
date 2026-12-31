@@ -203,3 +203,9 @@ The Windows gate passed 121 backend, 20 standalone SDK and 17 React regression t
 Implemented the responsive [customer workspace](docs/FRONTEND.md), payment review and settlement tracking, keyboard refund dialog, webhook controls, theme and lazy chart loading. See the [gallery](docs/GALLERY.md) and [paired measurements](docs/FRONTEND_PERFORMANCE.md).
 
 Local verify-before-ci passed 23 checks. The regression suite rose from 158 to 167 passing tests (121 backend, 20 SDK, 26 React), plus three separate Spring checks. Backend line coverage remained 95.33%, branch coverage 89.67% and SDK line coverage 95.14%. Frontend V8 measured 74.98% lines and 76.16% branches. No remote workflow was dispatched.
+
+## Phase 14 — Local release engineering
+
+Started from synchronized d9d51c9. The [release rehearsal](docs/RELEASE.md) now checks six payloads, a manifest and seven SHA-256 digests. The SDK distribution profile attaches sources and Javadoc. A temporary Maven consumer verifies the packaged SDK without a preinstalled SDK or application implementation sources.
+
+Local verification passed all 23 gates with 141 Java tests including 20 SDK tests and 26 React tests. Three Spring example checks ran separately. Two successful rehearsals each passed one standalone consumer test and three packaged Spring checks. Backend lines 95.33%, branches 89.67%, SDK lines 95.14%, React lines 74.98% and branches 76.16%. No remote action, publication or tag. See [remaining release gates](docs/RELEASE_CHECKLIST.md).

@@ -112,3 +112,17 @@ The isolated Windows demo passed an Edge customer journey with synthetic recipie
 All 23 local checks passed with 141 Java including SDK and 26 frontend tests, plus three separate Spring checks. TypeScript and production build passed. Frontend V8 coverage was 74.98% statements and lines, 76.16% branches and 60% functions. Backend JaCoCo measured 1,103/1,157 lines and 538/600 branches. The SDK covered 176/185 lines. CI entry points remain manual.
 
 Follow-up work includes assistive technology testing, real administrator and local webhook lifecycle browser checks, cross-browser coverage and complete customer refund history if the API is extended. The API lacks beneficiary deletion. Uncertain submission retries retain the key while the dialog stays open.
+
+## Phase 14 — Release readiness
+
+| Severity | Evidence and disposition |
+| --- | --- |
+| Blocking external SDK publication | Group ownership and signing have no verified evidence. Retain 0.1.0-SNAPSHOT. See [publishing prerequisites](docs/SDK_PUBLISHING.md). |
+| High | Nine npm audit entries in development dependencies, including two critical. JVM vulnerability scan and third-party notice review outstanding. See [inventory](docs/DEPENDENCIES.md). |
+| High for real-money use | A closed payment dialog loses the retry key. Resolve uncertainty against authoritative history before any retry. The platform is a simulator. |
+| Medium | The customer API does not provide a complete cumulative refund history. Admin and webhook UI mutations lack a full browser test against authorized local fixtures. |
+| Resolved locally | SDK archives and POM, independent resolution, real packaged backend startup, checksums and portable frontend ZIP entry paths verified. The original Windows ZIP used backslashes. The new writer emits forward slashes. |
+
+The packaged checkout verified client origin, rejected credentials, idempotent replay, ledger checks, refunds and receipt generation. The Spring checks included signed and unsigned events. The temporary repository and database were removed. Two local runs had identical digest lists. Each rebuilt the SDK twice. Backend and frontend build inputs were reused. Cross-host reproducibility, external package resolution and remote workflow execution remain unverified.
+
+Baseline gates were retained and the minimum React count rose from 17 to 26. All 167 regression tests passed. Coverage was 1,103/1,157 backend lines, 538/600 branches, 176/185 SDK lines and 74.98% frontend lines.

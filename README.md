@@ -19,7 +19,7 @@ A checkout can time out after the server has accepted it. Should the client subm
 
 [![Synthetic customer wallet with balance, deposit and payment controls](docs/images/flow-overview.png)](docs/GALLERY.md)
 
-[Screen gallery](docs/GALLERY.md) · [Developer documentation](docs/README.md) · [CI workflow](.github/workflows/ci.yml) · [Security](SECURITY.md)
+[Release rehearsal](docs/RELEASE.md) · [SDK quick start](docs/SDK_QUICKSTART.md) · [Screen gallery](docs/GALLERY.md) · [Developer documentation](docs/README.md) · [CI workflow](.github/workflows/ci.yml) · [Security](SECURITY.md)
 
 ## Quick start
 

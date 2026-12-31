@@ -11,6 +11,8 @@ This is a prioritization guide. Items beyond the completed section are proposals
 
 ## Current priorities
 
+- Review [release blockers](docs/RELEASE_CHECKLIST.md), including tooling advisories, namespace verification, notices and cross-host reproducibility.
+
 - Monitor repeatability of the new UUID-order and refund-eligibility tests alongside the races.
 - Validate contributor workflows on GitHub after the community files reach the default branch. Confirm private reporting and manually verify the SDK workflow on GitHub.
 
