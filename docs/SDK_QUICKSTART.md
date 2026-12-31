@@ -20,3 +20,9 @@ Follow [the executable example instructions](SDK_GUIDE.md) with the printed orig
 - Verify exact webhook bytes before decoding. See [the receiver](../payment-sdk-java/src/test/java/com/rutvik/payment/sdk/LocalWebhookReceiver.java) and [Spring Boot wiring](SPRING_BOOT_INTEGRATION.md). Persist event IDs transactionally for durable deduplication.
 
 Use [release rehearsal](RELEASE.md) to test actual Maven resolution with a separate fixture and no preinstalled SDK.
+
+## Follow one merchant order
+
+Run `.\start-demo.bat -Smoke -Examples` from the repository root for the local API and [Spring integration](SPRING_BOOT_INTEGRATION.md). To exercise an installed binary independently use the [packaged consumer](../examples/packaged/PackagedTest.java) through the release rehearsal. It invokes the same [standalone Java example](../payment-sdk-java/src/test/java/com/rutvik/payment/sdk/CheckoutExample.java).
+
+The buyer deposits 100, transfers 1, submits 10 twice with the same order key and checks the returned ID. Poll until COMPLETED before issuing refunds. The first refund of 2.50 leaves 7.50. `buyer.refunds(id, 0, 10)` reads the first page. The final reversal should leave two records, balance 99 and a reconciled wallet. Reconciliation uses the authenticated HTTP endpoint directly. A deadline or lost response means check the existing order before any further write. This example keeps keys in process memory. A merchant should durably associate the immutable request and key with the order before submission.

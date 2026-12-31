@@ -51,7 +51,16 @@ public final class CheckoutExample {
                     Thread.sleep(150);
                 if(!"COMPLETED".equals(buyer.payment(id).status())) throw new IllegalStateException("Check payment "+id);
                 buyer.refund(id,new BigDecimal("2.50"),key());
+                var history=buyer.refunds(id,0,10);
+                if(history.refunds().size()!=1 || history.remainingRefundable().compareTo(new BigDecimal("7.50"))!=0)
+                    throw new IllegalStateException("Check partial refund "+id);
                 buyer.refund(id);
+                if(buyer.refunds(id,0,10).refunds().size()!=2) throw new IllegalStateException("Check refunds "+id);
+                var check=HttpRequest.newBuilder(URI.create(origin+"/api/v1/wallets/"+source+"/reconciliation"))
+                    .timeout(Duration.ofSeconds(5)).header("Authorization","Bearer "+session.accessToken()).build();
+                var result=http.send(check,HttpResponse.BodyHandlers.ofByteArray());
+                if(result.statusCode()!=200 || !new ObjectMapper().readTree(result.body()).required("reconciled").asBoolean())
+                    throw new IllegalStateException("Wallet mismatch");
                 var today=LocalDate.now();
                 if(!"REFUNDED".equals(buyer.payment(id).status()) ||
                         buyer.wallet(source).balance().compareTo(new BigDecimal("99"))!=0 ||
