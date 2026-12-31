@@ -61,6 +61,14 @@ runs:
           $lines += "| $($s.users) | $($s.round) | $($s.rps) | $($s.tps) | $($s.p95) | $($s.queuePerSecond) | $($s.errorPct) |"
         }
         $lines | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+    - name: Upload checked local packages only after successful rehearsal
+      if: success() && inputs.mode == 'release'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: rehearsal-${{ github.sha }}-${{ github.run_attempt }}
+        retention-days: 7
+        if-no-files-found: error
+        path: target/rehearsal/*
     - name: Upload only curated evidence
       if: always()
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -71,7 +79,6 @@ runs:
         path: |
           target/quality/*.md
           target/quality/*.csv
-          target/rehearsal/*
           backend/**/target/site/jacoco*/**
           payment-sdk-java/target/site/jacoco/**
           target/performance-*/samples.csv
