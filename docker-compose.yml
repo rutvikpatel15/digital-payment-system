@@ -1,7 +1,7 @@
 name: digital-payment-system
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -15,10 +15,10 @@ services:
       interval: 5s
       retries: 10
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     ports: ["127.0.0.1:16379:6379"]
   kafka:
-    image: apache/kafka:3.9.1
+    image: apache/kafka:4.4.0
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -137,12 +137,12 @@ services:
       VITE_API_BASE_URL: http://localhost:8080
     ports: ["127.0.0.1:5173:5173"]
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.17.0
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports: ["127.0.0.1:9090:9090"]
   grafana:
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.4.1
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
     volumes:
